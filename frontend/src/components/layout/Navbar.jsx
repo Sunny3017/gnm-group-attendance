@@ -1,4 +1,5 @@
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { logout } from '../../store/slices/authSlice';
 import { Bell, Search, LogOut, Menu } from 'lucide-react';
 import API_BASE_URL from '../../utils/api.js';
@@ -6,9 +7,11 @@ import API_BASE_URL from '../../utils/api.js';
 const Navbar = ({ onMenuClick }) => {
   const { userInfo } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleLogout = () => {
     dispatch(logout());
+    navigate('/login', { replace: true });
   };
 
   const displayName = userInfo?.username || userInfo?.employeeId;
