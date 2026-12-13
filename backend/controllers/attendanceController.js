@@ -365,24 +365,9 @@ const markHalfDay = async (req, res, next) => {
       const updatedAttendance = await existingAttendance.save();
       res.json(updatedAttendance);
     } else {
-      // Create new half-day record
-      const attendance = await Attendance.create({
-        employee: employee._id,
-        date: todayIST,
-        checkInTime: 'Half-Day-Manual',
-        status: 'Half-Day',
-        originalStatus: 'Half-Day',
-        penaltyAmount: halfDayPenalty,
-        latePenalty: 0,
-        halfDayPenalty,
-        isHalfDay: true,
-        latitude: 0,
-        longitude: 0,
-        distanceFromOffice: 0,
-        gpsAccuracy: 0,
-      });
-
-      res.status(201).json(attendance);
+      // No check-in yet today — half-day can only be applied after checking in.
+      res.status(400);
+      throw new Error('Please check in first before marking half-day');
     }
   } catch (error) {
     next(error);

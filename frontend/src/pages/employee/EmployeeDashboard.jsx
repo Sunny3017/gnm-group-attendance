@@ -204,7 +204,8 @@ const EmployeeDashboard = () => {
             </button>
             <button
               onClick={() => setShowHalfDayModal(true)}
-              disabled={markingHalfDay || stats?.todayRecord?.isHalfDay}
+              disabled={markingHalfDay || !stats?.todayRecord || stats?.todayRecord?.isHalfDay}
+              title={!stats?.todayRecord ? 'Check in first to mark a half-day' : undefined}
               className="btn btn-md btn-secondary"
             >
               <Clock size={18} />
