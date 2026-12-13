@@ -99,6 +99,8 @@ const getEmployeeById = async (req, res, next) => {
 const updateEmployee = async (req, res, next) => {
   const {
     fullName,
+    username,
+    password,
     mobile,
     email,
     address,
@@ -112,6 +114,22 @@ const updateEmployee = async (req, res, next) => {
     const employee = await Employee.findById(req.params.id);
 
     if (employee) {
+      // Validate credential changes up-front against the linked login account
+      const user = await User.findById(employee.user);
+      if (user) {
+        if (typeof username === 'string' && username.trim() && username.trim() !== user.username) {
+          const exists = await User.findOne({ username: username.trim(), _id: { $ne: user._id } });
+          if (exists) {
+            res.status(400);
+            throw new Error('Username is already taken');
+          }
+        }
+        if (password && password.length < 6) {
+          res.status(400);
+          throw new Error('Password must be at least 6 characters');
+        }
+      }
+
       employee.fullName = fullName || employee.fullName;
       employee.mobile = mobile || employee.mobile;
       employee.email = email || employee.email;
@@ -125,6 +143,19 @@ const updateEmployee = async (req, res, next) => {
       }
 
       const updatedEmployee = await employee.save();
+
+      // Update the linked login account (username / password) when provided
+      if (user) {
+        if (typeof username === 'string' && username.trim()) {
+          user.username = username.trim();
+        }
+        if (password) {
+          // Hashed automatically by the pre-save hook
+          user.password = password;
+        }
+        await user.save();
+      }
+
       res.json(updatedEmployee);
     } else {
       res.status(404);

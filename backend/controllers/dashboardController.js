@@ -1,7 +1,7 @@
 import Employee from '../models/Employee.js';
 import Attendance from '../models/Attendance.js';
-import Leave from '../models/Leave.js';
 import Payroll from '../models/Payroll.js';
+import ChannelPartner from '../models/ChannelPartner.js';
 import { startOfMonth, endOfMonth } from 'date-fns';
 
 // @desc    Get Admin Dashboard Stats
@@ -9,18 +9,11 @@ import { startOfMonth, endOfMonth } from 'date-fns';
 // @access  Private/Admin
 const getAdminStats = async (req, res, next) => {
   try {
-    // 1. Permanent Cleanup: Remove any attendance/payroll records that don't have a valid employee anymore
-    const validEmployeeIds = await Employee.find({}, '_id').then(emps => emps.map(e => e._id));
-    await Attendance.deleteMany({ employee: { $nin: validEmployeeIds } });
-    await Payroll.deleteMany({ employee: { $nin: validEmployeeIds } });
-    await Leave.deleteMany({ employee: { $nin: validEmployeeIds } });
-
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const totalEmployees = await Employee.countDocuments();
     
-    // Use the cleaned up records for counts
     const presentToday = await Attendance.countDocuments({ date: today, status: 'Present' });
     const lateToday = await Attendance.countDocuments({ date: today, status: 'Late' });
     const halfDayToday = await Attendance.countDocuments({ date: today, status: 'Half-Day' });
@@ -32,7 +25,16 @@ const getAdminStats = async (req, res, next) => {
     const currentYear = today.getFullYear();
     const payrolls = await Payroll.find({ month: currentMonth, year: currentYear });
     const totalSalaryExpense = payrolls.reduce((acc, p) => acc + p.finalSalary, 0);
-    const totalPenalties = payrolls.reduce((acc, p) => acc + p.latePenaltyAmount, 0);
+    const totalPenalties = payrolls.reduce(
+      (acc, p) => acc + (p.latePenaltyAmount || 0) + (p.halfDayPenaltyAmount || 0),
+      0
+    );
+
+    // Channel partners connected — today and (auto-resetting) current month
+    const channelPartnersToday = await ChannelPartner.countDocuments({ createdAt: { $gte: today } });
+    const channelPartnersThisMonth = await ChannelPartner.countDocuments({
+      createdAt: { $gte: startOfMonth(today) },
+    });
 
     // Stats for charts (e.g., last 7 days attendance)
     const last7Days = [];
@@ -53,6 +55,8 @@ const getAdminStats = async (req, res, next) => {
       onLeaveToday,
       totalSalaryExpense,
       totalPenalties,
+      channelPartnersToday,
+      channelPartnersThisMonth,
       attendanceChart: last7Days,
     });
   } catch (error) {

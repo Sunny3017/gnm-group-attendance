@@ -13,6 +13,7 @@ import leaveRoutes from './routes/leaveRoutes.js';
 import payrollRoutes from './routes/payrollRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
+import channelPartnerRoutes from './routes/channelPartnerRoutes.js';
 
 // Load env vars
 dotenv.config();
@@ -31,12 +32,36 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // CORS configuration
 const allowedOrigins = [
-  'https://gnm-attendance-dashboard.netlify.app'
+  'https://gnm-attendance-dashboard.netlify.app',
+  process.env.FRONTEND_URL,
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://localhost:3000'
 ].filter(Boolean);
+
+// In development, also accept localhost / 127.0.0.1 / private-LAN origins on ANY port.
+// The Vite dev server falls back to a new port (5175, 5176, …) when 5173 is busy,
+// and may be opened via 127.0.0.1 — both previously triggered a CORS rejection (500).
+const isDevOrigin = (origin) => {
+  if (process.env.NODE_ENV === 'production') return false;
+  try {
+    const { hostname } = new URL(origin);
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '::1' ||
+      /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+      /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+      /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname)
+    );
+  } catch {
+    return false;
+  }
+};
 
 const corsOptions = {
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+    if (!origin || allowedOrigins.includes(origin) || isDevOrigin(origin)) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
@@ -84,6 +109,7 @@ app.use('/api/leaves', leaveRoutes);
 app.use('/api/payroll', payrollRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/channel-partners', channelPartnerRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

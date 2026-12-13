@@ -1,30 +1,26 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { motion } from 'framer-motion';
-import { 
-  Users, 
-  UserCheck, 
-  UserX, 
-  Clock, 
-  IndianRupee, 
+import {
+  Users,
+  UserCheck,
+  UserX,
+  Clock,
+  IndianRupee,
   AlertCircle,
+  Handshake,
   TrendingUp,
-  TrendingDown,
   ArrowUpRight,
   Download,
-  Calendar,
-  Building2
+  Calendar
 } from 'lucide-react';
 import API_BASE_URL from '../../utils/api.js';
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer, 
-  LineChart, 
+import {
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  LineChart,
   Line,
   AreaChart,
   Area
@@ -52,274 +48,219 @@ const AdminDashboard = () => {
   }, []);
 
   if (loading) return (
-    <div className="flex items-center justify-center h-full">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-gold"></div>
+    <div className="flex h-64 items-center justify-center">
+      <div className="spinner" />
     </div>
   );
 
   const cards = [
-    { 
-      title: 'Total Employees', 
-      value: stats?.totalEmployees, 
-      icon: Users, 
-      color: 'from-brand-navy to-brand-slate', 
-      trend: '+12%', 
-      isUp: true,
+    {
+      title: 'Total Employees',
+      value: stats?.totalEmployees,
+      icon: Users,
       label: 'Overall Workforce'
     },
-    { 
-      title: 'Present Today', 
-      value: stats?.presentToday, 
-      icon: UserCheck, 
-      color: 'from-brand-emerald to-emerald-400', 
-      trend: '+5%', 
-      isUp: true,
+    {
+      title: 'Present Today',
+      value: stats?.presentToday,
+      icon: UserCheck,
       label: 'Active Attendance'
     },
-    { 
-      title: 'Late Arrivals', 
-      value: stats?.lateToday, 
-      icon: Clock, 
-      color: 'from-brand-gold to-amber-300', 
-      trend: '-2%', 
-      isUp: false,
+    {
+      title: 'Late Arrivals',
+      value: stats?.lateToday,
+      icon: Clock,
       label: 'Punctuality Check'
     },
-    { 
-      title: 'Half-Days', 
-      value: stats?.halfDayToday, 
-      icon: Clock, 
-      color: 'from-orange-400 to-orange-300', 
-      trend: '0%', 
-      isUp: true,
+    {
+      title: 'Half-Days',
+      value: stats?.halfDayToday,
+      icon: Clock,
       label: 'Reduced Shifts'
     },
-    { 
-      title: 'Absent Today', 
-      value: stats?.absentToday, 
-      icon: UserX, 
-      color: 'from-brand-rose to-red-400', 
-      trend: '+1%', 
-      isUp: true,
+    {
+      title: 'Absent Today',
+      value: stats?.absentToday,
+      icon: UserX,
       label: 'Unplanned Leaves'
     },
-    { 
-      title: 'Monthly Payroll', 
-      value: `₹${(stats?.totalSalaryExpense / 100000).toFixed(2)}L`, 
-      icon: IndianRupee, 
-      color: 'from-brand-navy to-brand-slate', 
-      trend: '+8%', 
-      isUp: true,
+    {
+      title: 'Monthly Payroll',
+      value: `₹${((stats?.totalSalaryExpense || 0) / 100000).toFixed(2)}L`,
+      icon: IndianRupee,
       label: 'Salary Disbursement'
     },
-    { 
-      title: 'Total Penalties', 
-      value: `₹${stats?.totalPenalties || 0}`, 
-      icon: AlertCircle, 
-      color: 'from-brand-gold to-brand-navy', 
-      trend: '-15%', 
-      isUp: false,
-      label: 'Late Fee Deductions'
+    {
+      title: 'Total Penalties',
+      value: `₹${stats?.totalPenalties || 0}`,
+      icon: AlertCircle,
+      label: 'Late + half-day deductions'
+    },
+    {
+      title: 'Channel Partners',
+      value: stats?.channelPartnersToday ?? 0,
+      icon: Handshake,
+      label: 'Connected today',
+      sub: `This month: ${stats?.channelPartnersThisMonth ?? 0}`
     },
   ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    show: { y: 0, opacity: 1 }
-  };
-
   return (
-    <motion.div 
-      variants={containerVariants}
-      initial="hidden"
-      animate="show"
-      className="space-y-10"
-    >
+    <div className="space-y-6">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl md:text-4xl font-black text-brand-navy tracking-tight">Executive Dashboard</h1>
-          <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-[10px] md:text-xs mt-2 opacity-60">GNM Real Estate Operations Center</p>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Executive Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500">GNM Real Estate Operations Center</p>
         </div>
-        
-        <div className="flex items-center gap-3">
-          <div className="bg-white px-4 md:px-6 py-2.5 md:py-3 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-            <Calendar className="text-brand-gold" size={16} />
-            <span className="text-xs md:text-sm font-black text-brand-navy">
-              {new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </span>
-          </div>
-          <button className="p-3 md:p-3.5 bg-brand-navy text-white rounded-2xl shadow-xl shadow-brand-navy/20 hover:bg-brand-slate transition-all group">
-            <Download size={18} className="group-hover:translate-y-0.5 transition-transform" />
+
+        <div className="flex items-center gap-2">
+          <span className="btn btn-secondary btn-md">
+            <Calendar size={16} className="text-slate-400" />
+            {new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </span>
+          <button type="button" className="btn btn-primary btn-md">
+            <Download size={16} />
+            Export
           </button>
         </div>
       </div>
 
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7 gap-4 md:gap-6">
-        {cards.map((card, index) => (
-          <motion.div 
-            key={card.title}
-            variants={itemVariants}
-            className="bg-white p-6 rounded-[2rem] shadow-premium border border-white hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group relative overflow-hidden"
-          >
-            <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${card.color} opacity-[0.03] -mr-8 -mt-8 rounded-full group-hover:scale-150 transition-transform duration-700`}></div>
-            
-            <div className="relative z-10">
-              <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${card.color} flex items-center justify-center text-white shadow-lg mb-5 group-hover:rotate-6 transition-transform`}>
-                <card.icon size={22} />
-              </div>
-              
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{card.title}</span>
-                <div className={`flex items-center gap-1 text-[10px] font-black ${card.isUp ? 'text-brand-emerald' : 'text-brand-rose'}`}>
-                  {card.isUp ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
-                  {card.trend}
-                </div>
-              </div>
-              
-              <div className="text-3xl font-black text-brand-navy tracking-tight mb-1 group-hover:text-brand-gold transition-colors">{card.value}</div>
-              <div className="text-[10px] font-bold text-slate-400">{card.label}</div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((card) => (
+          <div key={card.title} className="card p-5">
+            <div className="flex items-center justify-between">
+              <span className="eyebrow">{card.title}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                <card.icon size={18} />
+              </span>
             </div>
-          </motion.div>
+
+            <div className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">{card.value}</div>
+
+            <div className="mt-1">
+              <span className="text-xs text-slate-400">{card.label}</span>
+            </div>
+
+            {card.sub && (
+              <div className="mt-3 border-t border-slate-100 pt-2.5 text-xs font-medium text-slate-600">
+                {card.sub}
+              </div>
+            )}
+          </div>
         ))}
       </div>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Attendance Area Chart */}
-        <motion.div 
-          variants={itemVariants}
-          className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-white relative overflow-hidden group"
-        >
-          <div className="flex items-center justify-between mb-10">
+        <div className="card p-6">
+          <div className="mb-5 flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-black text-brand-navy tracking-tight">Attendance Velocity</h3>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Real-time daily check-ins</p>
+              <h3 className="text-sm font-semibold text-slate-900">Attendance Velocity</h3>
+              <p className="mt-0.5 text-xs text-slate-400">Real-time daily check-ins</p>
             </div>
-            <div className="w-12 h-12 bg-primary-50 text-primary-600 rounded-2xl flex items-center justify-center">
-              <ArrowUpRight size={24} />
-            </div>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+              <ArrowUpRight size={18} />
+            </span>
           </div>
-          
-          <div className="h-80 w-full min-h-0 min-w-0">
+
+          <div className="h-72 w-full min-h-0 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={stats?.attendanceChart}>
-                <defs>
-                  <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis 
-                  dataKey="date" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} 
-                  dy={15}
+                <CartesianGrid vertical={false} stroke="#eef2f6" />
+                <XAxis
+                  dataKey="date"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#94a3b8', fontSize: 11 }}
+                  dy={10}
                 />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} 
-                  dx={-15}
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#94a3b8', fontSize: 11 }}
+                  dx={-10}
                 />
-                <Tooltip 
-                  contentStyle={{ 
-                    borderRadius: '24px', 
-                    border: 'none', 
-                    boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)',
-                    padding: '20px'
+                <Tooltip
+                  cursor={{ stroke: '#e2e8f0' }}
+                  contentStyle={{
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 12px 28px -8px rgba(16,24,40,0.14)',
+                    padding: '10px 12px',
+                    fontSize: '12px'
                   }}
-                  itemStyle={{ fontWeight: 'black', color: '#0F172A' }}
-                  labelStyle={{ fontWeight: 'bold', color: '#94a3b8', marginBottom: '8px' }}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="count" 
-                  stroke="#0ea5e9" 
-                  strokeWidth={4}
-                  fillOpacity={1} 
-                  fill="url(#colorCount)" 
+                <Area
+                  type="monotone"
+                  dataKey="count"
+                  stroke="#4f46e5"
+                  strokeWidth={2}
+                  fill="#4f46e5"
+                  fillOpacity={0.1}
+                  dot={{ r: 3, strokeWidth: 2, stroke: '#fff' }}
+                  activeDot={{ r: 5 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </motion.div>
+        </div>
 
         {/* Performance Line Chart */}
-        <motion.div 
-          variants={itemVariants}
-          className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-white relative overflow-hidden group"
-        >
-          <div className="flex items-center justify-between mb-10">
+        <div className="card p-6">
+          <div className="mb-5 flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-black text-brand-navy tracking-tight">Performance Analytics</h3>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Enterprise efficiency score</p>
+              <h3 className="text-sm font-semibold text-slate-900">Daily Check-ins</h3>
+              <p className="mt-0.5 text-xs text-slate-400">Present, late &amp; half-day over 7 days</p>
             </div>
-            <div className="w-12 h-12 bg-brand-gold/10 text-brand-gold rounded-2xl flex items-center justify-center">
-              <TrendingUp size={24} />
-            </div>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+              <TrendingUp size={18} />
+            </span>
           </div>
-          
-          <div className="h-80 w-full min-h-0 min-w-0">
+
+          <div className="h-72 w-full min-h-0 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={stats?.attendanceChart}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis 
-                  dataKey="date" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} 
-                  dy={15}
+                <CartesianGrid vertical={false} stroke="#eef2f6" />
+                <XAxis
+                  dataKey="date"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#94a3b8', fontSize: 11 }}
+                  dy={10}
                 />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} 
-                  dx={-15}
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#94a3b8', fontSize: 11 }}
+                  dx={-10}
                 />
-                <Tooltip 
-                  contentStyle={{ 
-                    borderRadius: '24px', 
-                    border: 'none', 
-                    boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)',
-                    padding: '20px'
+                <Tooltip
+                  cursor={{ stroke: '#e2e8f0' }}
+                  contentStyle={{
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 12px 28px -8px rgba(16,24,40,0.14)',
+                    padding: '10px 12px',
+                    fontSize: '12px'
                   }}
                 />
-                <Line 
-                  type="step" 
-                  dataKey="count" 
-                  stroke="#F59E0B" 
-                  strokeWidth={4} 
-                  dot={{ r: 6, fill: '#F59E0B', strokeWidth: 4, stroke: '#fff' }} 
-                  activeDot={{ r: 10, strokeWidth: 0 }} 
+                <Line
+                  type="step"
+                  dataKey="count"
+                  stroke="#10b981"
+                  strokeWidth={2}
+                  dot={{ r: 3, strokeWidth: 2, stroke: '#fff' }}
+                  activeDot={{ r: 5 }}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
-        </motion.div>
-      </div>
-
-      {/* Footer Branding */}
-      <div className="flex items-center justify-center py-10 opacity-30">
-        <div className="flex items-center gap-2">
-          <Building2 size={16} className="text-brand-navy" />
-          <span className="text-[10px] font-black uppercase tracking-[0.5em] text-brand-navy">GNM Luxury Enterprise Suite</span>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

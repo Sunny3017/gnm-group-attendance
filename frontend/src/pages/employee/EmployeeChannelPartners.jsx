@@ -1,0 +1,246 @@
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import { Handshake, Phone, Building2, MapPin, Send, Inbox, CalendarClock } from 'lucide-react';
+import toast from 'react-hot-toast';
+import API_BASE_URL from '../../utils/api.js';
+
+const MAX_WORDS = 200;
+
+const countWords = (text) => (text ? text.trim().split(/\s+/).filter(Boolean).length : 0);
+
+const formatDateTime = (value) =>
+  new Date(value).toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+const EmployeeChannelPartners = () => {
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({ cpName: '', cpMobile: '', address: '', firmName: '', remarks: '' });
+
+  const wordCount = countWords(form.remarks);
+
+  const authHeader = () => {
+    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    return { Authorization: `Bearer ${userInfo.token}` };
+  };
+
+  const fetchRecords = async () => {
+    try {
+      const { data } = await axios.get(`${API_BASE_URL}/api/channel-partners/my`, {
+        headers: authHeader(),
+      });
+      setRecords(data);
+    } catch (err) {
+      toast.error('Failed to fetch your channel partners');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRecords();
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    if (name === 'remarks' && countWords(value) > MAX_WORDS) return;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.cpName.trim() || !form.cpMobile.trim()) {
+      toast.error('CP name and mobile number are required');
+      return;
+    }
+    if (wordCount > MAX_WORDS) {
+      toast.error(`Remarks cannot exceed ${MAX_WORDS} words`);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await axios.post(`${API_BASE_URL}/api/channel-partners`, form, { headers: authHeader() });
+      toast.success('Channel partner added');
+      setForm({ cpName: '', cpMobile: '', address: '', firmName: '', remarks: '' });
+      fetchRecords();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to add channel partner');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) return (
+    <div className="flex h-64 items-center justify-center">
+      <div className="spinner" />
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900">Channel Partners</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Log the channel partners you meet each day. Only you and the admin can see these entries.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Add form */}
+        <form onSubmit={handleSubmit} className="card h-fit p-5 lg:sticky lg:top-6">
+          <div className="flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+              <Handshake size={18} />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Add channel partner</h2>
+              <p className="text-xs text-slate-400">Fill the details after your meeting</p>
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-4">
+            <div>
+              <label className="label">CP Name <span className="text-red-500">*</span></label>
+              <input
+                name="cpName"
+                value={form.cpName}
+                onChange={handleChange}
+                placeholder="Enter channel partner name"
+                className="input"
+              />
+            </div>
+
+            <div>
+              <label className="label">CP Mobile No. <span className="text-red-500">*</span></label>
+              <input
+                name="cpMobile"
+                value={form.cpMobile}
+                onChange={handleChange}
+                placeholder="10-digit mobile number"
+                className="input"
+              />
+            </div>
+
+            <div>
+              <label className="label">Address</label>
+              <input
+                name="address"
+                value={form.address}
+                onChange={handleChange}
+                placeholder="Area / city"
+                className="input"
+              />
+            </div>
+
+            <div>
+              <label className="label">Firm Name</label>
+              <input
+                name="firmName"
+                value={form.firmName}
+                onChange={handleChange}
+                placeholder="Firm / company name"
+                className="input"
+              />
+            </div>
+
+            <div>
+              <label className="label">Remarks</label>
+              <textarea
+                name="remarks"
+                value={form.remarks}
+                onChange={handleChange}
+                rows={4}
+                placeholder="Meeting notes (max 200 words)"
+                className="input h-auto resize-none py-2"
+              />
+              <div className="mt-1 flex items-center justify-between">
+                <span className="help-text">Describe what was discussed</span>
+                <span className={`text-xs font-medium ${wordCount > MAX_WORDS ? 'text-red-500' : 'text-slate-400'}`}>
+                  {wordCount}/{MAX_WORDS} words
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" disabled={submitting} className="btn btn-md btn-primary mt-5 w-full">
+            <Send size={15} />
+            {submitting ? 'Saving…' : 'Submit'}
+          </button>
+        </form>
+
+        {/* My entries */}
+        <div className="space-y-4 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900">
+              My entries <span className="ml-1 text-slate-400">({records.length})</span>
+            </h2>
+          </div>
+
+          {records.length === 0 ? (
+            <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <Inbox size={20} />
+              </div>
+              <div className="text-sm font-medium text-slate-700">No entries yet</div>
+              <p className="max-w-sm text-sm text-slate-400">
+                Add your first channel partner using the form to see it here.
+              </p>
+            </div>
+          ) : (
+            records.map((rec) => (
+              <div key={rec._id} className="card p-5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-600">
+                      {rec.cpName?.[0]?.toUpperCase() || 'C'}
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium text-slate-900">{rec.cpName}</div>
+                      {rec.firmName && (
+                        <div className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                          <Building2 size={12} /> {rec.firmName}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <span className="badge badge-neutral self-start">
+                    <CalendarClock size={12} />
+                    {formatDateTime(rec.createdAt)}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
+                  {rec.cpMobile && (
+                    <span className="inline-flex items-center gap-1">
+                      <Phone size={13} className="text-slate-400" /> {rec.cpMobile}
+                    </span>
+                  )}
+                  {rec.address && (
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin size={13} className="text-slate-400" /> {rec.address}
+                    </span>
+                  )}
+                </div>
+
+                {rec.remarks && (
+                  <p className="mt-3 whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
+                    {rec.remarks}
+                  </p>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default EmployeeChannelPartners;

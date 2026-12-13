@@ -47,67 +47,69 @@ const EmployeePayroll = () => {
   };
 
   if (loading) return (
-    <div className="flex items-center justify-center h-full">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-gold"></div>
+    <div className="flex h-64 items-center justify-center">
+      <div className="spinner" />
     </div>
   );
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-black text-brand-navy tracking-tight">My Payroll</h1>
-        <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-xs mt-2 opacity-60">Your salary history and slips</p>
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900">My payroll</h1>
+        <p className="mt-1 text-sm text-slate-500">Your salary history and slips</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {payrolls.map((p) => (
-          <div key={p._id} className="bg-white rounded-[2rem] shadow-premium border border-white p-8 group hover:shadow-2xl transition-all duration-500">
-            <div className="flex justify-between items-start mb-6">
-              <div className="w-12 h-12 bg-brand-navy/5 text-brand-navy rounded-2xl flex items-center justify-center group-hover:bg-brand-navy group-hover:text-white transition-all">
-                <Wallet size={24} />
+          <div key={p._id} className="card p-5 flex flex-col">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                <Wallet size={20} />
               </div>
               <div className="text-right">
-                <div className="text-xs font-black text-slate-400 uppercase tracking-widest">{p.year}</div>
-                <div className="text-lg font-black text-brand-navy tracking-tight">
+                <div className="text-xs text-slate-500">{p.year}</div>
+                <div className="text-sm font-medium text-slate-900">
                   {new Date(p.year, p.month - 1).toLocaleString('default', { month: 'long' })}
                 </div>
               </div>
             </div>
 
-            <div className="bg-slate-50 rounded-2xl p-5 mb-6">
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Net Payable</div>
-              <div className="text-3xl font-black text-brand-navy tracking-tighter">₹{p.finalSalary}</div>
+            <div className="mt-4 rounded-lg bg-slate-50 p-4">
+              <div className="text-xs text-slate-500">Net payable</div>
+              <div className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">₹{p.finalSalary}</div>
             </div>
 
-            <div className="space-y-3 mb-8">
-              <div className="flex justify-between text-xs font-bold">
-                <span className="text-slate-400">Working Days</span>
-                <span className="text-brand-navy">{p.totalWorkingDays}</span>
+            <dl className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-slate-500">Working days</dt>
+                <dd className="font-medium text-slate-900">{p.totalWorkingDays}</dd>
               </div>
-              <div className="flex justify-between text-xs font-bold">
-                <span className="text-slate-400">Present Days</span>
-                <span className="text-brand-emerald">{p.presentDays}</span>
+              <div className="flex justify-between">
+                <dt className="text-slate-500">Present days</dt>
+                <dd className="font-medium text-slate-900">{p.presentDays}</dd>
               </div>
-              <div className="flex justify-between text-xs font-bold">
-                <span className="text-slate-400">Deductions</span>
-                <span className="text-brand-rose">₹{p.latePenaltyAmount + p.leaveDeductionAmount}</span>
+              <div className="flex justify-between">
+                <dt className="text-slate-500">Deductions</dt>
+                <dd className="font-medium text-red-600">₹{(p.latePenaltyAmount || 0) + (p.halfDayPenaltyAmount || 0) + (p.leaveDeductionAmount || 0)}</dd>
               </div>
-            </div>
+            </dl>
 
-            <button 
+            <button
               onClick={() => downloadSlip(p._id, p.month, p.year)}
-              className="w-full py-4 bg-brand-gold text-brand-navy rounded-xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 shadow-lg shadow-brand-gold/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+              className="btn btn-md btn-primary mt-4 w-full"
             >
-              <Download size={14} />
-              Download Slip
+              <Download size={14} /> Download slip
             </button>
           </div>
         ))}
 
         {payrolls.length === 0 && (
-          <div className="col-span-full py-20 bg-white rounded-[2rem] border border-dashed border-slate-200 flex flex-col items-center justify-center gap-4 opacity-50">
-            <FileText size={48} className="text-slate-300" />
-            <span className="font-black uppercase tracking-widest text-sm text-slate-400">No payroll records generated yet</span>
+          <div className="card col-span-full flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <FileText size={20} />
+            </div>
+            <div className="text-sm font-medium text-slate-700">No payroll records</div>
+            <p className="max-w-sm text-sm text-slate-400">No payroll records have been generated yet.</p>
           </div>
         )}
       </div>

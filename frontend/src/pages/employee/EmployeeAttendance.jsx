@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Activity } from 'lucide-react';
+import { Activity, CalendarX } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API_BASE_URL from '../../utils/api.js';
 
@@ -23,6 +23,12 @@ const EmployeeAttendance = () => {
 
   const calendarDays = viewMode === 'calendar' ? getDaysInMonth(selectedMonth, selectedYear) : [];
 
+  // Summary figures must reflect only the selected month/year
+  const monthRecords = attendance.filter((a) => {
+    const d = new Date(a.date);
+    return d.getMonth() + 1 === selectedMonth && d.getFullYear() === selectedYear;
+  });
+
   const fetchAttendance = async () => {
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
@@ -39,42 +45,42 @@ const EmployeeAttendance = () => {
 
   useEffect(() => {
     fetchAttendance();
-  }, [selectedMonth, selectedYear, viewMode]);
+  }, []);
 
   if (loading) return (
-    <div className="flex items-center justify-center h-full">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-gold"></div>
+    <div className="flex h-64 items-center justify-center">
+      <div className="spinner" />
     </div>
   );
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-black text-brand-navy tracking-tight">My Attendance</h1>
-          <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-xs mt-2 opacity-60">Your detailed check-in history</p>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">My Attendance</h1>
+          <p className="mt-1 text-sm text-slate-500">Your detailed check-in history</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex bg-slate-100 p-1 rounded-xl">
-            <button 
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg bg-slate-100 p-1">
+            <button
               onClick={() => setViewMode('list')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'list' ? 'bg-white text-brand-navy shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${viewMode === 'list' ? 'bg-white text-slate-900 shadow-card' : 'text-slate-500 hover:text-slate-700'}`}
             >
-              List View
+              List
             </button>
-            <button 
+            <button
               onClick={() => setViewMode('calendar')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'calendar' ? 'bg-white text-brand-navy shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${viewMode === 'calendar' ? 'bg-white text-slate-900 shadow-card' : 'text-slate-500 hover:text-slate-700'}`}
             >
-              Monthly Details
+              Monthly
             </button>
           </div>
 
           {viewMode === 'calendar' && (
-            <div className="flex gap-2">
-              <select 
-                className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-brand-navy outline-none"
+            <>
+              <select
+                className="input-select w-auto"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
               >
@@ -82,41 +88,40 @@ const EmployeeAttendance = () => {
                   <option key={i + 1} value={i + 1}>{new Date(0, i).toLocaleString('default', { month: 'long' })}</option>
                 ))}
               </select>
-              <select 
-                className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-brand-navy outline-none"
+              <select
+                className="input-select w-auto"
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
               >
                 {[2024, 2025, 2026].map(y => <option key={y} value={y}>{y}</option>)}
               </select>
-            </div>
+            </>
           )}
         </div>
       </div>
 
       {viewMode === 'calendar' ? (
         <div className="space-y-6">
-          {/* Monthly Summary Card */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white p-6 rounded-[2rem] shadow-premium border border-white">
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Present</div>
-              <div className="text-2xl font-black text-brand-emerald">{attendance.filter(a => a.status === 'Present').length}</div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="card p-5">
+              <div className="eyebrow">Present</div>
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-emerald-600">{monthRecords.filter(a => a.status === 'Present').length}</div>
             </div>
-            <div className="bg-white p-6 rounded-[2rem] shadow-premium border border-white">
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Late</div>
-              <div className="text-2xl font-black text-brand-gold">{attendance.filter(a => a.status === 'Late').length}</div>
+            <div className="card p-5">
+              <div className="eyebrow">Late</div>
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-amber-600">{monthRecords.filter(a => a.status === 'Late').length}</div>
             </div>
-            <div className="bg-white p-6 rounded-[2rem] shadow-premium border border-white">
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Half-Day</div>
-              <div className="text-2xl font-black text-orange-600">{attendance.filter(a => a.status === 'Half-Day').length}</div>
+            <div className="card p-5">
+              <div className="eyebrow">Half-Day</div>
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-orange-600">{monthRecords.filter(a => a.status === 'Half-Day').length}</div>
             </div>
-            <div className="bg-white p-6 rounded-[2rem] shadow-premium border border-white">
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Penalty</div>
-              <div className="text-2xl font-black text-brand-rose">₹{attendance.reduce((acc, a) => acc + (a.penaltyAmount || 0), 0)}</div>
+            <div className="card p-5">
+              <div className="eyebrow">Total Penalty</div>
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-red-600">₹{monthRecords.reduce((acc, a) => acc + (a.penaltyAmount || 0), 0)}</div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
             {calendarDays.map((date) => {
               const year = date.getFullYear();
               const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -134,40 +139,41 @@ const EmployeeAttendance = () => {
               return (
                 <div 
                   key={dateStr}
-                  className={`p-4 rounded-[2rem] border transition-all duration-300 flex flex-col justify-between min-h-[120px] ${
+                  className={`flex min-h-[110px] flex-col justify-between rounded-lg border p-4 transition-colors ${
                     record 
-                      ? 'bg-white border-white shadow-premium' 
-                      : 'bg-slate-50/50 border-dashed border-slate-200 opacity-60'
+                      ? 'border-slate-200 bg-white hover:border-slate-300' 
+                      : 'border-dashed border-slate-200 bg-slate-50/40'
                   }`}
                 >
                   <div>
-                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(date).toLocaleDateString('en-US', { weekday: 'short' })}</div>
-                    <div className="text-xl font-black text-brand-navy">{new Date(date).getDate()}</div>
+                    <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">{new Date(date).toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                    <div className="text-lg font-semibold text-slate-900">{new Date(date).getDate()}</div>
                   </div>
 
                   {record ? (
-                    <div className="mt-2">
-                      <span className={`px-3 py-1 rounded-xl text-[9px] font-black uppercase tracking-widest ${
-                        record.status === 'Present' ? 'bg-brand-emerald/10 text-brand-emerald' :
-                        record.status === 'Late' ? 'bg-brand-gold/10 text-brand-gold' :
-                        record.status === 'Half-Day' ? 'bg-orange-100 text-orange-700' :
-                        record.status === 'Absent' ? 'bg-brand-rose/10 text-brand-rose' :
-                        'bg-slate-100 text-slate-700'
+                    <div className="mt-2 space-y-1">
+                      <span className={`badge ${
+                        record.status === 'Present' ? 'badge-success' :
+                        record.status === 'Late' ? 'badge-warning' :
+                        record.status === 'Half-Day' ? 'badge-warning' :
+                        record.status === 'Absent' ? 'badge-danger' :
+                        record.status === 'Leave' ? 'badge-info' :
+                        'badge-neutral'
                       }`}>
                         {record.status}
                       </span>
                       {record.checkInTime && record.checkInTime !== 'Half-Day-Manual' && (
-                        <div className="text-[9px] font-bold text-slate-500 mt-1">
+                        <div className="text-xs text-slate-500">
                           Check-in: {record.checkInTime}
                         </div>
                       )}
                       {record.penaltyAmount > 0 && (
-                        <div className="text-[10px] font-bold text-brand-rose mt-1">₹{record.penaltyAmount}</div>
+                        <div className="text-xs font-medium text-red-600">₹{record.penaltyAmount}</div>
                       )}
                     </div>
                   ) : (
-                    <div className="mt-2 text-[9px] font-black text-slate-300 uppercase tracking-widest italic">
-                      No Record
+                    <div className="mt-2 text-xs text-slate-300">
+                      No record
                     </div>
                   )}
                 </div>
@@ -176,65 +182,70 @@ const EmployeeAttendance = () => {
           </div>
         </div>
       ) : (
-        <div className="space-y-8">
-        {Object.entries(
-          attendance.reduce((acc, record) => {
-            const month = new Date(record.date).toLocaleString('default', { month: 'long', year: 'numeric' });
-            if (!acc[month]) acc[month] = [];
-            acc[month].push(record);
-            return acc;
-          }, {})
-        ).map(([month, records]) => (
-          <div key={month} className="bg-white rounded-[2.5rem] shadow-premium border border-white overflow-hidden">
-            <div className="p-8 border-b border-slate-50 flex items-center gap-3 bg-slate-50/30">
-              <div className="w-10 h-10 bg-brand-gold/10 text-brand-gold rounded-xl flex items-center justify-center">
-                <Activity size={20} />
+        <div className="space-y-6">
+          {Object.entries(
+            attendance.reduce((acc, record) => {
+              const month = new Date(record.date).toLocaleString('default', { month: 'long', year: 'numeric' });
+              if (!acc[month]) acc[month] = [];
+              acc[month].push(record);
+              return acc;
+            }, {})
+          ).map(([month, records]) => (
+            <div key={month} className="card overflow-hidden">
+              <div className="flex items-center gap-3 border-b border-slate-200 px-6 py-4">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                  <Activity size={16} />
+                </div>
+                <h2 className="text-base font-semibold text-slate-900">{month}</h2>
               </div>
-              <h3 className="font-black text-brand-navy tracking-tight">{month}</h3>
-            </div>
-            
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="bg-slate-50/50 border-b border-slate-100">
-                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</th>
-                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Check-in Time</th>
-                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
-                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Penalty</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {records.map((record) => (
-                    <tr key={record._id} className="hover:bg-slate-50/80 transition-all duration-300">
-                      <td className="px-8 py-5 text-sm font-bold text-brand-navy">{new Date(record.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
-                      <td className="px-8 py-5 text-sm font-bold text-slate-500">{record.checkInTime || '--:--'}</td>
-                      <td className="px-8 py-5">
-                        <span className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest ${
-                          record.status === 'Present' ? 'bg-brand-emerald/10 text-brand-emerald border border-brand-emerald/10' :
-                          record.status === 'Late' ? 'bg-brand-gold/10 text-brand-gold border border-brand-gold/10' :
-                          record.status === 'Half-Day' ? 'bg-orange-100 text-orange-700 border border-orange-100' :
-                          record.status === 'Absent' ? 'bg-brand-rose/10 text-brand-rose border border-brand-rose/10' :
-                          'bg-primary-100 text-primary-700'
-                        }`}>
-                          {record.status}
-                        </span>
-                      </td>
-                      <td className="px-8 py-5 text-right font-black text-brand-rose">
-                        {record.penaltyAmount > 0 ? `₹${record.penaltyAmount}` : '--'}
-                      </td>
+              
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50/60">
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Date</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-in</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Status</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-400">Penalty</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {records.map((record) => (
+                      <tr key={record._id} className="transition-colors hover:bg-slate-50/70">
+                        <td className="px-5 py-3.5 text-sm font-medium text-slate-900">{new Date(record.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-600">{record.checkInTime || '--:--'}</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-600">
+                          <span className={`badge ${
+                            record.status === 'Present' ? 'badge-success' :
+                            record.status === 'Late' ? 'badge-warning' :
+                            record.status === 'Half-Day' ? 'badge-warning' :
+                            record.status === 'Absent' ? 'badge-danger' :
+                            record.status === 'Leave' ? 'badge-info' :
+                            'badge-neutral'
+                          }`}>
+                            {record.status}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-right text-sm font-medium text-red-600">
+                          {record.penaltyAmount > 0 ? `₹${record.penaltyAmount}` : <span className="text-slate-400">--</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        ))}
-        {attendance.length === 0 && (
-          <div className="py-20 bg-white rounded-[2.5rem] border border-dashed border-slate-200 flex flex-col items-center justify-center gap-4 opacity-50 text-slate-500">
-            No attendance records found.
-          </div>
-        )}
-      </div>
+          ))}
+          {attendance.length === 0 && (
+            <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <CalendarX size={20} />
+              </div>
+              <div className="text-sm font-medium text-slate-700">No attendance records</div>
+              <p className="max-w-sm text-sm text-slate-400">Your attendance history will appear here once records are available.</p>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

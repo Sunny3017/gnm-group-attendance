@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Download, Edit2, Plus, X, RefreshCw } from 'lucide-react';
+import { Download, Edit2, Plus, X, RefreshCw, CalendarX, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API_BASE_URL from '../../utils/api.js';
 
@@ -184,7 +184,7 @@ const AttendanceManagement = () => {
       const employee = employees.find(e => e.employeeId === filters.employeeId);
       if (!employee) throw new Error('Employee not found');
 
-      await axios.post(`${API_BASE_URL}/api/payroll`, {
+      await axios.post(`${API_BASE_URL}/api/payroll/generate`, {
         employeeId: employee._id,
         month: selectedMonth,
         year: selectedYear
@@ -228,55 +228,58 @@ const AttendanceManagement = () => {
   };
 
   if (loading) return (
-    <div className="flex items-center justify-center h-full">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+    <div className="flex h-64 items-center justify-center">
+      <div className="spinner" />
     </div>
   );
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-0">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-slate-900">Attendance Records</h1>
-          <p className="text-xs md:text-sm text-slate-500">View and manage employee daily attendance</p>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Attendance Records</h1>
+          <p className="mt-1 text-sm text-slate-500">View and manage employee daily attendance</p>
         </div>
-        <div className="flex flex-wrap gap-2 md:gap-3">
-          <div className="flex bg-slate-100 p-1 rounded-xl">
-            <button 
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg bg-slate-100 p-1">
+            <button
               onClick={() => setViewMode('list')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'list' ? 'bg-white text-brand-navy shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${viewMode === 'list' ? 'bg-white text-slate-900 shadow-card' : 'text-slate-500 hover:text-slate-700'}`}
             >
-              List View
+              List
             </button>
-            <button 
+            <button
               onClick={() => setViewMode('calendar')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'calendar' ? 'bg-white text-brand-navy shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${viewMode === 'calendar' ? 'bg-white text-slate-900 shadow-card' : 'text-slate-500 hover:text-slate-700'}`}
             >
-              Monthly Details
+              Monthly
             </button>
           </div>
-          <button 
-            onClick={() => handleOpenAddModal()} 
-            className="flex-1 md:flex-none bg-primary-600 text-white px-4 py-2 rounded-xl flex items-center justify-center gap-2 font-medium hover:bg-primary-700 transition-colors shadow-lg shadow-primary-200 text-sm"
+          <button
+            onClick={() => handleOpenAddModal()}
+            className="btn btn-md btn-primary"
           >
-            <Plus size={16} /> Add Manual
+            <Plus size={16} /> Add record
           </button>
-          <button onClick={() => exportReport('pdf')} className="flex-1 md:flex-none bg-white border border-slate-200 px-4 py-2 rounded-xl flex items-center justify-center gap-2 font-medium text-slate-700 hover:bg-slate-50 transition-colors text-sm">
+          <button
+            onClick={() => exportReport('pdf')}
+            className="btn btn-md btn-secondary"
+          >
             <Download size={16} /> PDF
           </button>
         </div>
       </div>
 
-      <div className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-6">
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="flex-1">
-            <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Employee</label>
-            <select 
-              className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all text-sm font-medium"
+      <div className="card space-y-5 p-4 sm:p-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="label">Employee</label>
+            <select
+              className="input-select"
               value={filters.employeeId}
               onChange={(e) => setFilters({ ...filters, employeeId: e.target.value })}
             >
-              <option value="">{viewMode === 'calendar' ? 'Select Employee to View Monthly' : 'All Employees'}</option>
+              <option value="">{viewMode === 'calendar' ? 'Select employee to view monthly' : 'All employees'}</option>
               {employees.map(emp => (
                 <option key={emp._id} value={emp.employeeId}>
                   {emp.fullName} ({emp.employeeId})
@@ -287,10 +290,10 @@ const AttendanceManagement = () => {
 
           {viewMode === 'calendar' && (
             <>
-              <div className="flex-1">
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Month</label>
-                <select 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all text-sm font-medium"
+              <div>
+                <label className="label">Month</label>
+                <select
+                  className="input-select"
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(Number(e.target.value))}
                 >
@@ -299,10 +302,10 @@ const AttendanceManagement = () => {
                   ))}
                 </select>
               </div>
-              <div className="flex-1">
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Year</label>
-                <select 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all text-sm font-medium"
+              <div>
+                <label className="label">Year</label>
+                <select
+                  className="input-select"
                   value={selectedYear}
                   onChange={(e) => setSelectedYear(Number(e.target.value))}
                 >
@@ -314,14 +317,14 @@ const AttendanceManagement = () => {
 
           {viewMode === 'list' && (
             <>
-              <div className="flex-1">
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Start Date</label>
-                <input type="date" className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all text-sm"
+              <div>
+                <label className="label">Start date</label>
+                <input type="date" className="input"
                   value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} />
               </div>
-              <div className="flex-1">
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">End Date</label>
-                <input type="date" className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all text-sm"
+              <div>
+                <label className="label">End date</label>
+                <input type="date" className="input"
                   value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} />
               </div>
             </>
@@ -329,18 +332,14 @@ const AttendanceManagement = () => {
         </div>
 
         {viewMode === 'list' && (
-          <div className="flex flex-col gap-2">
-            <label className="block text-xs font-bold text-slate-400 uppercase">Status Filter</label>
+          <div>
+            <label className="label">Status</label>
             <div className="flex flex-wrap gap-2">
               {statusOptions.map(status => (
                 <button
                   key={status}
                   onClick={() => toggleStatus(status)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
-                    filters.status.includes(status)
-                      ? 'bg-primary-600 text-white border-primary-600 shadow-md shadow-primary-100'
-                      : 'bg-slate-50 text-slate-500 border-slate-100 hover:border-primary-300'
-                  }`}
+                  className={`badge transition ${filters.status.includes(status) ? 'badge-primary' : 'badge-neutral'}`}
                 >
                   {status}
                 </button>
@@ -351,7 +350,7 @@ const AttendanceManagement = () => {
       </div>
 
       {viewMode === 'list' ? (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {Object.entries(
             attendance
               .filter((item, index, self) => 
@@ -371,63 +370,65 @@ const AttendanceManagement = () => {
                 return acc;
               }, {})
           ).map(([month, records]) => (
-            <div key={month} className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-              <div className="bg-slate-50 px-6 py-4 border-b border-slate-100">
-                <h2 className="text-lg font-bold text-slate-900">{month}</h2>
+            <div key={month} className="card overflow-hidden">
+              <div className="border-b border-slate-200 px-6 py-4">
+                <h2 className="text-base font-semibold text-slate-900">{month}</h2>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full text-left">
                   <thead>
-                    <tr className="bg-slate-50/50 border-b border-slate-100">
-                      <th className="px-6 py-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Employee</th>
-                      <th className="px-6 py-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Date</th>
-                      <th className="px-6 py-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Check-in</th>
-                      <th className="px-6 py-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Status</th>
-                      <th className="px-6 py-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Penalty</th>
-                      <th className="px-6 py-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Action</th>
+                    <tr className="border-b border-slate-200 bg-slate-50/60">
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Employee</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Date</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-in</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Status</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Penalty</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {records.filter(r => r.employee).map((record) => (
-                      <tr key={record._id} className="hover:bg-slate-50/50 transition-colors">
-                        <td className="px-6 py-4">
-                          <div className="font-semibold text-slate-900">{record.employee?.fullName}</div>
-                          <div className="text-xs text-slate-500">{record.employee?.employeeId}</div>
+                      <tr key={record._id} className="transition-colors hover:bg-slate-50/70">
+                        <td className="px-5 py-3.5 text-sm text-slate-600">
+                          <div className="font-medium text-slate-900">{record.employee?.fullName}</div>
+                          <div className="text-xs text-slate-400">{record.employee?.employeeId}</div>
                         </td>
-                        <td className="px-6 py-4 text-slate-600">{new Date(record.date).toLocaleDateString()}</td>
-                        <td className="px-6 py-4 text-slate-600">{record.checkInTime || '--:--'}</td>
-                        <td className="px-6 py-4">
-                          <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                            record.status === 'Present' ? 'bg-green-100 text-green-700' :
-                            record.status === 'Late' ? 'bg-yellow-100 text-yellow-700' :
-                            record.status === 'Half-Day' ? 'bg-orange-100 text-orange-700' :
-                            record.status === 'Absent' ? 'bg-red-100 text-red-700' :
-                            'bg-blue-100 text-blue-700'
+                        <td className="px-5 py-3.5 text-sm text-slate-600">{new Date(record.date).toLocaleDateString()}</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-600">{record.checkInTime || '--:--'}</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-600">
+                          <span className={`badge ${
+                            record.status === 'Present' ? 'badge-success' :
+                            record.status === 'Late' ? 'badge-warning' :
+                            record.status === 'Half-Day' ? 'badge-warning' :
+                            record.status === 'Absent' ? 'badge-danger' :
+                            record.status === 'Leave' ? 'badge-info' :
+                            'badge-neutral'
                           }`}>
                             {record.status}
                           </span>
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="px-5 py-3.5 text-sm text-slate-600">
                           {record.penaltyAmount > 0 ? (
-                            <div className="space-y-1">
+                            <div className="space-y-0.5">
                               {record.latePenalty > 0 && (
-                                <div className="text-xs font-bold text-red-600">Late: ₹{record.latePenalty}</div>
+                                <div className="text-xs font-medium text-red-600">Late: ₹{record.latePenalty}</div>
                               )}
                               {record.halfDayPenalty > 0 && (
-                                <div className="text-xs font-bold text-orange-600">Half-Day: ₹{record.halfDayPenalty}</div>
+                                <div className="text-xs font-medium text-amber-600">Half-Day: ₹{record.halfDayPenalty}</div>
                               )}
-                              <div className="text-sm font-bold text-red-600">Total: ₹{record.penaltyAmount}</div>
+                              <div className="text-sm font-medium text-red-600">Total: ₹{record.penaltyAmount}</div>
                             </div>
                           ) : (
                             <span className="text-slate-400">--</span>
                           )}
                         </td>
-                        <td className="px-6 py-4">
-                          <button 
+                        <td className="px-5 py-3.5 text-sm text-slate-600">
+                          <button
                             onClick={() => handleEdit(record)}
-                            className="text-primary-600 hover:text-primary-800 p-2 hover:bg-primary-50 rounded-lg transition-colors"
+                            className="icon-btn-sm"
+                            aria-label="Edit record"
                           >
-                            <Edit2 size={18} />
+                            <Edit2 size={16} />
                           </button>
                         </td>
                       </tr>
@@ -438,50 +439,57 @@ const AttendanceManagement = () => {
             </div>
           ))}
           {attendance.length === 0 && (
-            <div className="bg-white rounded-2xl p-12 text-center text-slate-500 border border-slate-100 shadow-sm">
-              No attendance records found for the selected filters.
+            <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <CalendarX size={20} />
+              </div>
+              <div className="text-sm font-medium text-slate-700">No attendance records</div>
+              <p className="max-w-sm text-sm text-slate-400">Try adjusting the filters.</p>
             </div>
           )}
         </div>
       ) : (
         <div className="space-y-6">
           {!filters.employeeId ? (
-            <div className="bg-white rounded-2xl p-12 text-center text-slate-500 border border-slate-100 shadow-sm">
-              Please select an employee to view their monthly attendance details.
+            <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <Users size={20} />
+              </div>
+              <div className="text-sm font-medium text-slate-700">Select an employee</div>
+              <p className="max-w-sm text-sm text-slate-400">Choose an employee to view their monthly attendance details.</p>
             </div>
           ) : (
             <>
-              {/* Monthly Summary Card */}
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Present</div>
-                  <div className="text-xl font-black text-brand-emerald">{attendance.filter(a => a.status === 'Present').length}</div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+                <div className="card p-5">
+                  <div className="eyebrow">Present</div>
+                  <div className="mt-2 text-2xl font-semibold tracking-tight text-emerald-600">{attendance.filter(a => a.status === 'Present').length}</div>
                 </div>
-                <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Late</div>
-                  <div className="text-xl font-black text-brand-gold">{attendance.filter(a => a.status === 'Late').length}</div>
+                <div className="card p-5">
+                  <div className="eyebrow">Late</div>
+                  <div className="mt-2 text-2xl font-semibold tracking-tight text-amber-600">{attendance.filter(a => a.status === 'Late').length}</div>
                 </div>
-                <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Half-Day</div>
-                  <div className="text-xl font-black text-orange-600">{attendance.filter(a => a.status === 'Half-Day').length}</div>
+                <div className="card p-5">
+                  <div className="eyebrow">Half-Day</div>
+                  <div className="mt-2 text-2xl font-semibold tracking-tight text-orange-600">{attendance.filter(a => a.status === 'Half-Day').length}</div>
                 </div>
-                <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Penalty</div>
-                  <div className="text-xl font-black text-brand-rose">₹{attendance.reduce((acc, a) => acc + (a.penaltyAmount || 0), 0)}</div>
+                <div className="card p-5">
+                  <div className="eyebrow">Total Penalty</div>
+                  <div className="mt-2 text-2xl font-semibold tracking-tight text-red-600">₹{attendance.reduce((acc, a) => acc + (a.penaltyAmount || 0), 0)}</div>
                 </div>
-                <div className="col-span-2 md:col-span-1 flex items-center">
-                  <button 
+                <div className="col-span-2 flex items-center sm:col-span-1">
+                  <button
                     onClick={handleSyncPayroll}
                     disabled={syncingPayroll}
-                    className="w-full h-full bg-brand-navy text-white rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-brand-slate transition-all disabled:opacity-50 shadow-lg shadow-brand-navy/10"
+                    className="btn btn-md btn-secondary w-full"
                   >
-                    <RefreshCw size={14} className={syncingPayroll ? 'animate-spin' : ''} />
-                    {syncingPayroll ? 'Syncing...' : 'Sync Payroll'}
+                    <RefreshCw size={15} className={syncingPayroll ? 'animate-spin' : ''} />
+                    {syncingPayroll ? 'Syncing...' : 'Sync payroll'}
                   </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
               {calendarDays.map((date) => {
                 // Normalize date to YYYY-MM-DD for local timezone
                 const year = date.getFullYear();
@@ -500,21 +508,22 @@ const AttendanceManagement = () => {
                 return (
                   <div 
                     key={dateStr}
-                    className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between min-h-[120px] ${
+                    className={`flex min-h-[110px] flex-col justify-between rounded-lg border p-4 transition-colors ${
                       record 
-                        ? 'bg-white border-slate-100 shadow-sm hover:shadow-md' 
-                        : 'bg-slate-50 border-dashed border-slate-200 hover:border-primary-300'
+                        ? 'border-slate-200 bg-white hover:border-slate-300' 
+                        : 'border-dashed border-slate-200 bg-slate-50/40'
                     }`}
                   >
-                    <div className="flex justify-between items-start">
+                    <div className="flex items-start justify-between">
                       <div>
-                        <div className="text-xs font-bold text-slate-400 uppercase">{new Date(date).toLocaleDateString('en-US', { weekday: 'short' })}</div>
-                        <div className="text-lg font-black text-brand-navy">{new Date(date).getDate()}</div>
+                        <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">{new Date(date).toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                        <div className="text-lg font-semibold text-slate-900">{new Date(date).getDate()}</div>
                       </div>
                       {record && (
                         <button 
                           onClick={() => handleEdit(record)}
-                          className="p-1 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                          className="icon-btn-sm -mr-1.5 -mt-1"
+                          aria-label="Edit record"
                         >
                           <Edit2 size={14} />
                         </button>
@@ -522,26 +531,27 @@ const AttendanceManagement = () => {
                     </div>
 
                     {record ? (
-                      <div className="mt-2">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest ${
-                          record.status === 'Present' ? 'bg-green-100 text-green-700' :
-                          record.status === 'Late' ? 'bg-yellow-100 text-yellow-700' :
-                          record.status === 'Half-Day' ? 'bg-orange-100 text-orange-700' :
-                          record.status === 'Absent' ? 'bg-red-100 text-red-700' :
-                          'bg-blue-100 text-blue-700'
+                      <div className="mt-2 space-y-1">
+                        <span className={`badge ${
+                          record.status === 'Present' ? 'badge-success' :
+                          record.status === 'Late' ? 'badge-warning' :
+                          record.status === 'Half-Day' ? 'badge-warning' :
+                          record.status === 'Absent' ? 'badge-danger' :
+                          record.status === 'Leave' ? 'badge-info' :
+                          'badge-neutral'
                         }`}>
                           {record.status}
                         </span>
                         {record.checkInTime && record.checkInTime !== 'Half-Day-Manual' && (
-                          <div className="text-[9px] font-bold text-slate-500 mt-1">
+                          <div className="text-xs text-slate-500">
                             Check-in: {record.checkInTime}
                           </div>
                         )}
                         {record.penaltyAmount > 0 && (
-                          <div className="mt-1">
-                            <div className="text-[10px] font-bold text-red-600">Total: ₹{record.penaltyAmount}</div>
+                          <div>
+                            <div className="text-xs font-medium text-red-600">Total: ₹{record.penaltyAmount}</div>
                             {record.latePenalty > 0 && record.halfDayPenalty > 0 && (
-                              <div className="text-[8px] text-slate-400 font-bold">(Late + Half-Day)</div>
+                              <div className="text-[10px] text-slate-400">(Late + Half-Day)</div>
                             )}
                           </div>
                         )}
@@ -549,9 +559,9 @@ const AttendanceManagement = () => {
                     ) : (
                       <button 
                         onClick={() => handleOpenAddModal(date)}
-                        className="mt-2 flex items-center gap-1 text-[10px] font-black text-primary-600 uppercase tracking-widest hover:underline"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700"
                       >
-                        <Plus size={10} /> Add Record
+                        <Plus size={14} /> Add record
                       </button>
                     )}
                   </div>
@@ -565,19 +575,20 @@ const AttendanceManagement = () => {
 
       {/* Edit Modal */}
       {showEditModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in duration-300">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">Edit Attendance</h2>
-              <button onClick={() => setShowEditModal(false)} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
-                <X size={20} className="text-slate-500" />
+        <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+          <div onClick={() => setShowEditModal(false)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" />
+          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-pop">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h2 className="text-base font-semibold text-slate-900">Edit attendance</h2>
+              <button onClick={() => setShowEditModal(false)} className="icon-btn-sm">
+                <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleUpdate} className="p-6 space-y-4">
+            <form onSubmit={handleUpdate} className="max-h-[70vh] space-y-4 overflow-y-auto px-6 py-5 custom-scrollbar">
               <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Status</label>
+                <label className="label">Status</label>
                 <select 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                  className="input-select"
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                 >
@@ -589,47 +600,47 @@ const AttendanceManagement = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Check-in Time</label>
+                <label className="label">Check-in time</label>
                 <input 
                   type="time" 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                  className="input"
                   value={formData.checkInTime}
                   onChange={(e) => setFormData({ ...formData, checkInTime: e.target.value })}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Late Penalty</label>
+                  <label className="label">Late penalty</label>
                   <input 
                     type="number" 
-                    className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                    className="input"
                     value={formData.latePenalty}
                     onChange={(e) => setFormData({ ...formData, latePenalty: Number(e.target.value) })}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Half-Day Penalty</label>
+                  <label className="label">Half-day penalty</label>
                   <input 
                     type="number" 
-                    className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                    className="input"
                     value={formData.halfDayPenalty}
                     onChange={(e) => setFormData({ ...formData, halfDayPenalty: Number(e.target.value) })}
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Total Penalty</label>
+                <label className="label">Total penalty</label>
                 <input 
                   type="number" 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                  className="input"
                   value={formData.penaltyAmount}
                   onChange={(e) => setFormData({ ...formData, penaltyAmount: Number(e.target.value) })}
                 />
-                <div className="text-[10px] text-slate-400 mt-1">Auto-calculated as late + half-day</div>
+                <div className="help-text">Auto-calculated as late + half-day</div>
               </div>
-              <button type="submit" className="w-full bg-primary-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-primary-200 hover:bg-primary-700 transition-all mt-4">
-                Update Record
-              </button>
+              <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4 -mx-6 -mb-5 mt-2">
+                <button className="btn btn-md btn-primary" type="submit">Update record</button>
+              </div>
             </form>
           </div>
         </div>
@@ -637,43 +648,44 @@ const AttendanceManagement = () => {
 
       {/* Add Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in duration-300">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">Add Manual Attendance</h2>
-              <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
-                <X size={20} className="text-slate-500" />
+        <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+          <div onClick={() => setShowAddModal(false)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" />
+          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-pop">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h2 className="text-base font-semibold text-slate-900">Add attendance</h2>
+              <button onClick={() => setShowAddModal(false)} className="icon-btn-sm">
+                <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleAddManual} className="p-6 space-y-4">
+            <form onSubmit={handleAddManual} className="max-h-[70vh] space-y-4 overflow-y-auto px-6 py-5 custom-scrollbar">
               <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Employee</label>
+                <label className="label">Employee</label>
                 <select 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                  className="input-select"
                   value={formData.employeeId}
                   onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
                   required
                 >
-                  <option value="">Select Employee</option>
+                  <option value="">Select employee</option>
                   {employees.map(emp => (
                     <option key={emp._id} value={emp._id}>{emp.fullName} ({emp.employeeId})</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Date</label>
+                <label className="label">Date</label>
                 <input 
                   type="date" 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                  className="input"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                   required
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Status</label>
+                <label className="label">Status</label>
                 <select 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                  className="input-select"
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                 >
@@ -685,47 +697,47 @@ const AttendanceManagement = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Check-in Time</label>
+                <label className="label">Check-in time</label>
                 <input 
                   type="time" 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                  className="input"
                   value={formData.checkInTime}
                   onChange={(e) => setFormData({ ...formData, checkInTime: e.target.value })}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Late Penalty</label>
+                  <label className="label">Late penalty</label>
                   <input 
                     type="number" 
-                    className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                    className="input"
                     value={formData.latePenalty}
                     onChange={(e) => setFormData({ ...formData, latePenalty: Number(e.target.value) })}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Half-Day Penalty</label>
+                  <label className="label">Half-day penalty</label>
                   <input 
                     type="number" 
-                    className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                    className="input"
                     value={formData.halfDayPenalty}
                     onChange={(e) => setFormData({ ...formData, halfDayPenalty: Number(e.target.value) })}
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Total Penalty</label>
+                <label className="label">Total penalty</label>
                 <input 
                   type="number" 
-                  className="w-full bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                  className="input"
                   value={formData.penaltyAmount}
                   onChange={(e) => setFormData({ ...formData, penaltyAmount: Number(e.target.value) })}
                 />
-                <div className="text-[10px] text-slate-400 mt-1">Auto-calculated as late + half-day</div>
+                <div className="help-text">Auto-calculated as late + half-day</div>
               </div>
-              <button type="submit" className="w-full bg-primary-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-primary-200 hover:bg-primary-700 transition-all mt-4">
-                Add Record
-              </button>
+              <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4 -mx-6 -mb-5 mt-2">
+                <button className="btn btn-md btn-primary" type="submit">Add record</button>
+              </div>
             </form>
           </div>
         </div>

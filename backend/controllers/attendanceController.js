@@ -154,7 +154,9 @@ const getAllAttendance = async (req, res, next) => {
     }
     if (employeeId) {
       const emp = await Employee.findOne({ employeeId });
-      if (emp) query.employee = emp._id;
+      // If the employee doesn't exist, return no records instead of every record
+      if (!emp) return res.json([]);
+      query.employee = emp._id;
     }
     if (startDate && endDate) {
       query.date = { $gte: new Date(startDate), $lte: new Date(endDate) };
@@ -192,10 +194,10 @@ const updateAttendance = async (req, res, next) => {
     let newHalfDayPenalty = halfDayPenalty !== undefined ? halfDayPenalty : attendance.halfDayPenalty;
     let newIsHalfDay = isHalfDay !== undefined ? isHalfDay : attendance.isHalfDay;
     
-    // Auto-calculate late penalty based on checkInTime (after 09:00 is late)
+    // Auto-calculate late penalty based on checkInTime (after 10:40 is late — same rule as check-in)
     if (checkInTime && (latePenalty === undefined || status === 'Late')) {
       const [hours, minutes] = checkInTime.split(':').map(Number);
-      if (hours > 9 || (hours === 9 && minutes > 0)) {
+      if (hours > 10 || (hours === 10 && minutes > 40)) {
         newLatePenalty = 100;
       }
     }
@@ -278,10 +280,10 @@ const createManualAttendance = async (req, res, next) => {
     let newHalfDayPenalty = halfDayPenalty !== undefined ? halfDayPenalty : 0;
     let newIsHalfDay = isHalfDay !== undefined ? isHalfDay : false;
     
-    // Auto-calculate late penalty based on checkInTime
+    // Auto-calculate late penalty based on checkInTime (after 10:40 is late — same rule as check-in)
     if (checkInTime && latePenalty === undefined) {
       const [hours, minutes] = checkInTime.split(':').map(Number);
-      if (hours > 9 || (hours === 9 && minutes > 0)) {
+      if (hours > 10 || (hours === 10 && minutes > 40)) {
         newLatePenalty = 100;
       }
     }

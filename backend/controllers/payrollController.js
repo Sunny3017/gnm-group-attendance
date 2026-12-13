@@ -49,6 +49,10 @@ const generatePayroll = async (req, res, next) => {
     // Days in month interval
     const daysInMonth = eachDayOfInterval({ start: startDate, end: endDate });
 
+    // Today at local midnight — used to avoid deducting days that have not passed yet
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
     daysInMonth.forEach((day) => {
       const dayStr = format(day, 'yyyy-MM-dd');
       const attendance = attendanceRecords.find(a => format(a.date, 'yyyy-MM-dd') === dayStr);
@@ -81,7 +85,9 @@ const generatePayroll = async (req, res, next) => {
           const isApprovedLeave = leaveRecords.some(l => day >= l.startDate && day <= l.endDate);
           if (isApprovedLeave) {
             leaveDays++;
-          } else {
+          } else if (day < now) {
+            // Only days that have already passed with no record count as absence.
+            // Today and future days are not finalised yet and must not be deducted.
             extraLeaveDays++;
           }
         }
@@ -95,19 +101,23 @@ const generatePayroll = async (req, res, next) => {
     const payroll = await Payroll.findOneAndUpdate(
       { employee: employee._id, month, year },
       {
-        totalWorkingDays,
-        presentDays: presentDaysCount,
-        lateDays,
-        halfDays,
-        leaveDays,
-        extraLeaveDays,
-        latePenaltyAmount,
-        halfDayPenaltyAmount,
-        leaveDeductionAmount,
-        finalSalary: Math.round(Math.max(0, finalSalary)),
-        status: 'Unpaid',
+        $set: {
+          totalWorkingDays,
+          presentDays: presentDaysCount,
+          lateDays,
+          halfDays,
+          leaveDays,
+          extraLeaveDays,
+          latePenaltyAmount,
+          halfDayPenaltyAmount,
+          leaveDeductionAmount,
+          finalSalary: Math.round(Math.max(0, finalSalary)),
+        },
+        // Only set the default status when creating a new record;
+        // regenerating must not reset an already Paid payroll back to Unpaid.
+        $setOnInsert: { status: 'Unpaid' },
       },
-      { upsert: true, new: true }
+      { upsert: true, new: true, setDefaultsOnInsert: true }
     );
 
     res.json(payroll);
@@ -122,6 +132,10 @@ const generatePayroll = async (req, res, next) => {
 const getMyPayroll = async (req, res, next) => {
   try {
     const employee = await Employee.findOne({ user: req.user._id });
+    if (!employee) {
+      res.status(404);
+      throw new Error('Employee profile not found');
+    }
     const payroll = await Payroll.find({ employee: employee._id }).sort({ year: -1, month: -1 });
     res.json(payroll);
   } catch (error) {
@@ -161,6 +175,10 @@ const downloadSalarySlip = async (req, res, next) => {
     if (!payroll) {
       res.status(404);
       throw new Error('Payroll record not found');
+    }
+    if (!payroll.employee) {
+      res.status(404);
+      throw new Error('Employee record not found for this payroll');
     }
 
     const doc = new PDFDocument();

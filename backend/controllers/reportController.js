@@ -120,6 +120,7 @@ const getSalaryReport = async (req, res, next) => {
       doc.moveDown();
 
       payroll.forEach((record) => {
+        if (!record.employee) return;
         doc.fontSize(12).text(
           `${record.employee.fullName} (${record.employee.employeeId}) - Month: ${record.month}/${record.year} - Final Salary: ${record.finalSalary}`
         );
@@ -141,12 +142,13 @@ const getSalaryReport = async (req, res, next) => {
       ];
 
       payroll.forEach((record) => {
+        if (!record.employee) return;
         worksheet.addRow({
           name: record.employee.fullName,
           id: record.employee.employeeId,
           monthYear: `${record.month}/${record.year}`,
           salary: record.employee.monthlySalary,
-          penalty: record.latePenaltyAmount,
+          penalty: (record.latePenaltyAmount || 0) + (record.halfDayPenaltyAmount || 0),
           deduction: record.leaveDeductionAmount,
           final: record.finalSalary,
         });

@@ -27,7 +27,11 @@ const requestLeave = async (req, res, next) => {
     for (let i = 0; i < daysCount; i++) {
       const currentDay = new Date(start);
       currentDay.setDate(start.getDate() + i);
-      const dayName = currentDay.toLocaleDateString('en-US', { weekday: 'long' });
+      // Determine the weekday in IST so it matches the attendance rules
+      const dayName = currentDay.toLocaleDateString('en-US', {
+        weekday: 'long',
+        timeZone: 'Asia/Kolkata',
+      });
 
       if (dayName === employee.weeklyOff) {
         weeklyOffLeaves++;
@@ -46,11 +50,14 @@ const requestLeave = async (req, res, next) => {
     });
 
     // Notify Admin
-    await Notification.create({
-      recipient: await User.findOne({ role: 'Admin' }),
-      message: `Leave request from ${employee.fullName} for ${startDate} to ${endDate}`,
-      type: 'LeaveRequest',
-    });
+    const adminUser = await User.findOne({ role: 'Admin' });
+    if (adminUser) {
+      await Notification.create({
+        recipient: adminUser._id,
+        message: `Leave request from ${employee.fullName} for ${startDate} to ${endDate}`,
+        type: 'LeaveRequest',
+      });
+    }
 
     res.status(201).json(leave);
   } catch (error) {
@@ -64,6 +71,10 @@ const requestLeave = async (req, res, next) => {
 const getMyLeaves = async (req, res, next) => {
   try {
     const employee = await Employee.findOne({ user: req.user._id });
+    if (!employee) {
+      res.status(404);
+      throw new Error('Employee profile not found');
+    }
     const leaves = await Leave.find({ employee: employee._id }).sort({ createdAt: -1 });
     res.json(leaves);
   } catch (error) {
@@ -97,12 +108,14 @@ const updateLeaveStatus = async (req, res, next) => {
       leave.status = status;
       const updatedLeave = await leave.save();
 
-      // Notify Employee
-      await Notification.create({
-        recipient: leave.employee.user,
-        message: `Your leave request for ${leave.startDate.toLocaleDateString()} has been ${status}`,
-        type: 'LeaveUpdate',
-      });
+      // Notify Employee (only if the profile still exists)
+      if (leave.employee) {
+        await Notification.create({
+          recipient: leave.employee.user,
+          message: `Your leave request for ${leave.startDate.toLocaleDateString()} has been ${status}`,
+          type: 'LeaveUpdate',
+        });
+      }
 
       res.json(updatedLeave);
     } else {
