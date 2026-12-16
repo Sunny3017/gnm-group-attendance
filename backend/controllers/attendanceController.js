@@ -374,4 +374,83 @@ const markHalfDay = async (req, res, next) => {
   }
 };
 
-export { markAttendance, getMyAttendance, getAllAttendance, updateAttendance, createManualAttendance, markHalfDay };
+// @desc    Mark check-out for the day (only after check-in, only inside office zone)
+// @route   POST /api/attendance/checkout
+// @access  Private
+const markCheckOut = async (req, res, next) => {
+  try {
+    const { latitude, longitude, gpsAccuracy } = req.body;
+
+    if (latitude === undefined || longitude === undefined) {
+      res.status(400);
+      throw new Error('Location coordinates are required to mark check-out.');
+    }
+
+    if (isNaN(latitude) || isNaN(longitude)) {
+      res.status(400);
+      throw new Error('Invalid location coordinates.');
+    }
+
+    if (gpsAccuracy > MAX_GPS_ACCURACY_METERS) {
+      res.status(400);
+      throw new Error('Location accuracy is too low. Please move to an open area and try again.');
+    }
+
+    const distance = calculateDistance(
+      latitude,
+      longitude,
+      OFFICE_LOCATION.latitude,
+      OFFICE_LOCATION.longitude
+    );
+
+    // Check-out is only allowed inside the office zone
+    if (distance > ALLOWED_RADIUS_METERS) {
+      res.status(400);
+      throw new Error('You are not near the GNM Office. Check-out cannot be marked.');
+    }
+
+    const employee = await Employee.findOne({ user: req.user._id });
+    if (!employee) {
+      res.status(404);
+      throw new Error('Employee profile not found');
+    }
+
+    // Today in IST (Asia/Kolkata)
+    const now = new Date();
+    const todayIST = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    todayIST.setHours(0, 0, 0, 0);
+
+    const attendance = await Attendance.findOne({
+      employee: employee._id,
+      date: todayIST,
+    });
+
+    if (!attendance) {
+      res.status(400);
+      throw new Error('Please check in first before checking out');
+    }
+
+    if (attendance.checkOutTime) {
+      res.status(400);
+      throw new Error('You have already checked out for today');
+    }
+
+    const checkOutTimeStr = now.toLocaleTimeString('en-US', {
+      timeZone: 'Asia/Kolkata',
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    attendance.checkOutTime = checkOutTimeStr;
+    attendance.checkOutLatitude = latitude;
+    attendance.checkOutLongitude = longitude;
+
+    const updatedAttendance = await attendance.save();
+    res.json(updatedAttendance);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { markAttendance, getMyAttendance, getAllAttendance, updateAttendance, createManualAttendance, markHalfDay, markCheckOut };

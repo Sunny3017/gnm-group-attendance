@@ -8,6 +8,7 @@ import {
   CalendarX,
   Wallet,
   Handshake,
+  MapPinned,
   Building2,
   LogOut,
   Settings,
@@ -31,6 +32,7 @@ const Sidebar = ({ onClose }) => {
     { name: 'Attendance', path: '/attendance', icon: CalendarCheck },
     { name: 'Leaves', path: '/leaves', icon: CalendarX },
     { name: 'Channel Partners', path: '/channel-partners', icon: Handshake },
+    { name: 'Site Visits', path: '/site-visits', icon: MapPinned },
     { name: 'Payroll', path: '/payroll', icon: Wallet },
   ];
 
@@ -38,6 +40,7 @@ const Sidebar = ({ onClose }) => {
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
     { name: 'My Attendance', path: '/attendance', icon: CalendarCheck },
     { name: 'Channel Partners', path: '/channel-partners', icon: Handshake },
+    { name: 'Site Visits', path: '/site-visits', icon: MapPinned },
     { name: 'My Payroll', path: '/payroll', icon: Wallet },
   ];
 

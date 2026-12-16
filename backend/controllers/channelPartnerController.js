@@ -9,7 +9,7 @@ const countWords = (text) => (text ? text.trim().split(/\s+/).filter(Boolean).le
 // @route   POST /api/channel-partners
 // @access  Private
 const addChannelPartner = async (req, res, next) => {
-  const { cpName, cpMobile, address, firmName, remarks } = req.body;
+  const { cpName, cpMobile, address, firmName, interested, remarks } = req.body;
 
   try {
     const employee = await Employee.findOne({ user: req.user._id });
@@ -23,6 +23,11 @@ const addChannelPartner = async (req, res, next) => {
       throw new Error('Channel partner name and mobile number are required');
     }
 
+    if (interested && !['Interested', 'Not Interested'].includes(interested)) {
+      res.status(400);
+      throw new Error('Interest must be either Interested or Not Interested');
+    }
+
     if (countWords(remarks) > 200) {
       res.status(400);
       throw new Error('Remarks cannot exceed 200 words');
@@ -34,6 +39,7 @@ const addChannelPartner = async (req, res, next) => {
       cpMobile,
       address,
       firmName,
+      interested: interested || 'Interested',
       remarks,
     });
 
@@ -121,6 +127,7 @@ const exportChannelPartners = async (req, res, next) => {
       { header: 'Employee ID', key: 'employeeId', width: 15 },
       { header: 'CP Name', key: 'cpName', width: 22 },
       { header: 'Firm Name', key: 'firmName', width: 22 },
+      { header: 'Interest', key: 'interested', width: 16 },
       { header: 'Mobile No.', key: 'cpMobile', width: 16 },
       { header: 'Address', key: 'address', width: 24 },
       { header: 'Remarks', key: 'remarks', width: 50 },
@@ -133,6 +140,7 @@ const exportChannelPartners = async (req, res, next) => {
         employeeId: rec.employee?.employeeId || '',
         cpName: rec.cpName,
         firmName: rec.firmName || '',
+        interested: rec.interested || 'Interested',
         cpMobile: rec.cpMobile,
         address: rec.address || '',
         remarks: rec.remarks || '',
@@ -149,4 +157,53 @@ const exportChannelPartners = async (req, res, next) => {
   }
 };
 
-export { addChannelPartner, getMyChannelPartners, getAllChannelPartners, exportChannelPartners };
+// @desc    Update my channel partner entry
+// @route   PUT /api/channel-partners/:id
+// @access  Private
+const updateChannelPartner = async (req, res, next) => {
+  const { cpName, cpMobile, address, firmName, interested, remarks } = req.body;
+
+  try {
+    const employee = await Employee.findOne({ user: req.user._id });
+    if (!employee) {
+      res.status(404);
+      throw new Error('Employee profile not found');
+    }
+
+    // Employees can only edit their own entries
+    const record = await ChannelPartner.findOne({ _id: req.params.id, employee: employee._id });
+    if (!record) {
+      res.status(404);
+      throw new Error('Entry not found');
+    }
+
+    if (!cpName || !cpName.trim() || !cpMobile || !cpMobile.trim()) {
+      res.status(400);
+      throw new Error('Channel partner name and mobile number are required');
+    }
+
+    if (interested && !['Interested', 'Not Interested'].includes(interested)) {
+      res.status(400);
+      throw new Error('Interest must be either Interested or Not Interested');
+    }
+
+    if (countWords(remarks) > 200) {
+      res.status(400);
+      throw new Error('Remarks cannot exceed 200 words');
+    }
+
+    record.cpName = cpName;
+    record.cpMobile = cpMobile;
+    record.address = address;
+    record.firmName = firmName;
+    record.interested = interested || record.interested;
+    record.remarks = remarks;
+
+    const updated = await record.save();
+    res.json(updated);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { addChannelPartner, getMyChannelPartners, getAllChannelPartners, exportChannelPartners, updateChannelPartner };

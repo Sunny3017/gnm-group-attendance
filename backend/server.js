@@ -14,6 +14,7 @@ import payrollRoutes from './routes/payrollRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import channelPartnerRoutes from './routes/channelPartnerRoutes.js';
+import siteVisitRoutes from './routes/siteVisitRoutes.js';
 
 // Load env vars
 dotenv.config();
@@ -110,6 +111,7 @@ app.use('/api/payroll', payrollRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/channel-partners', channelPartnerRoutes);
+app.use('/api/site-visits', siteVisitRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
@@ -142,6 +144,22 @@ process.on('uncaughtException', (err) => {
 
 const server = app.listen(PORT, () => {
   console.log(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
+
+  // Keep-alive: ping own health endpoint every 5 minutes to prevent
+  // Render free-tier from spinning down due to inactivity.
+  const BACKEND_URL = process.env.BACKEND_URL;
+  if (BACKEND_URL && process.env.NODE_ENV === 'production') {
+    const pingUrl = `${BACKEND_URL}/api/health`;
+    setInterval(async () => {
+      try {
+        const res = await fetch(pingUrl);
+        console.log(`Keep-alive ping: ${res.status} (uptime ${process.uptime().toFixed(0)}s)`);
+      } catch (err) {
+        console.log('Keep-alive ping failed:', err.message);
+      }
+    }, 5 * 60 * 1000); // every 5 minutes
+    console.log('Keep-alive pinger started — pinging every 5 min');
+  }
 });
 
 export default app;

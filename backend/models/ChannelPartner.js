@@ -6,6 +6,7 @@ const channelPartnerSchema = mongoose.Schema({
   cpMobile: { type: String, required: true, trim: true },
   address: { type: String, trim: true },
   firmName: { type: String, trim: true },
+  interested: { type: String, enum: ['Interested', 'Not Interested'], default: 'Interested' },
   remarks: { type: String, trim: true },
 }, { timestamps: true });
 

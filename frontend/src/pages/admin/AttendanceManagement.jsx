@@ -381,6 +381,7 @@ const AttendanceManagement = () => {
                       <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Employee</th>
                       <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Date</th>
                       <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-in</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-out</th>
                       <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Status</th>
                       <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Penalty</th>
                       <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Action</th>
@@ -395,6 +396,7 @@ const AttendanceManagement = () => {
                         </td>
                         <td className="px-5 py-3.5 text-sm text-slate-600">{new Date(record.date).toLocaleDateString()}</td>
                         <td className="px-5 py-3.5 text-sm text-slate-600">{record.checkInTime || '--:--'}</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-600">{record.checkOutTime || '--:--'}</td>
                         <td className="px-5 py-3.5 text-sm text-slate-600">
                           <span className={`badge ${
                             record.status === 'Present' ? 'badge-success' :

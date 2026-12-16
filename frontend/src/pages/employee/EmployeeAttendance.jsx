@@ -205,6 +205,7 @@ const EmployeeAttendance = () => {
                     <tr className="border-b border-slate-200 bg-slate-50/60">
                       <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Date</th>
                       <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-in</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-out</th>
                       <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Status</th>
                       <th className="whitespace-nowrap px-5 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-400">Penalty</th>
                     </tr>
@@ -214,6 +215,7 @@ const EmployeeAttendance = () => {
                       <tr key={record._id} className="transition-colors hover:bg-slate-50/70">
                         <td className="px-5 py-3.5 text-sm font-medium text-slate-900">{new Date(record.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                         <td className="px-5 py-3.5 text-sm text-slate-600">{record.checkInTime || '--:--'}</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-600">{record.checkOutTime || '--:--'}</td>
                         <td className="px-5 py-3.5 text-sm text-slate-600">
                           <span className={`badge ${
                             record.status === 'Present' ? 'badge-success' :

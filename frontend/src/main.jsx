@@ -5,6 +5,11 @@ import store from './store'
 import App from './App.jsx'
 import './index.css'
 import { Toaster } from 'react-hot-toast'
+import API_BASE_URL from './utils/api.js'
+
+// Fire-and-forget warmup ping so Render free-tier wakes up immediately
+// while the user is still looking at the login page.
+fetch(`${API_BASE_URL}/api/health`).catch(() => {})
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

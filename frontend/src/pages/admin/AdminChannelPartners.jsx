@@ -168,6 +168,7 @@ const AdminChannelPartners = () => {
                   <th className="px-4 py-3 font-medium">Employee</th>
                   <th className="px-4 py-3 font-medium">CP Name</th>
                   <th className="px-4 py-3 font-medium">Firm</th>
+                  <th className="px-4 py-3 font-medium">Interest</th>
                   <th className="px-4 py-3 font-medium">Mobile</th>
                   <th className="px-4 py-3 font-medium">Address</th>
                   <th className="px-4 py-3 font-medium">Remarks</th>
@@ -183,6 +184,11 @@ const AdminChannelPartners = () => {
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-800">{rec.cpName}</td>
                     <td className="px-4 py-3 text-slate-600">{rec.firmName || '—'}</td>
+                    <td className="px-4 py-3">
+                      <span className={`badge ${rec.interested === 'Not Interested' ? 'badge-danger' : 'badge-success'}`}>
+                        {rec.interested || 'Interested'}
+                      </span>
+                    </td>
                     <td className="whitespace-nowrap px-4 py-3 text-slate-600">{rec.cpMobile || '—'}</td>
                     <td className="px-4 py-3 text-slate-600">{rec.address || '—'}</td>
                     <td className="max-w-xs px-4 py-3 text-slate-600">

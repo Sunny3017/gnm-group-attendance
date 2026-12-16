@@ -15,7 +15,8 @@ import {
   MapPin,
   Navigation,
   ShieldCheck,
-  ShieldAlert
+  ShieldAlert,
+  LogOut
 } from 'lucide-react';
 import API_BASE_URL from '../../utils/api.js';
 import toast from 'react-hot-toast';
@@ -42,6 +43,7 @@ const EmployeeDashboard = () => {
   const [attendance, setAttendance] = useState([]);
   const [loading, setLoading] = useState(true);
   const [marking, setMarking] = useState(false);
+  const [checkingOut, setCheckingOut] = useState(false);
   const [markingHalfDay, setMarkingHalfDay] = useState(false);
   const [showHalfDayModal, setShowHalfDayModal] = useState(false);
 
@@ -129,6 +131,48 @@ const EmployeeDashboard = () => {
     }
   };
 
+  const markCheckOut = async () => {
+    if (!stats?.todayRecord) {
+      toast.error('Please check in first');
+      return;
+    }
+    if (stats.todayRecord.checkOutTime) {
+      toast.error('You have already checked out');
+      return;
+    }
+    if (!location) {
+      toast.error('Waiting for location data. Please enable GPS.');
+      return;
+    }
+    if (distance > 150) {
+      toast.error('You are outside the office zone. Check-out is not allowed.');
+      return;
+    }
+    if (accuracy > 100) {
+      toast.error('Location accuracy is too low. Please move to an open area and try again.');
+      return;
+    }
+
+    setCheckingOut(true);
+    try {
+      const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+      await axios.post(`${API_BASE_URL}/api/attendance/checkout`, {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        distanceFromOffice: Math.round(distance),
+        gpsAccuracy: Math.round(accuracy)
+      }, {
+        headers: { Authorization: `Bearer ${userInfo.token}` }
+      });
+      toast.success('Checked out. Have a great day!');
+      fetchStats();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Check-out failed');
+    } finally {
+      setCheckingOut(false);
+    }
+  };
+
   const fetchStats = async () => {
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
@@ -183,6 +227,11 @@ const EmployeeDashboard = () => {
 
   const isCheckInDisabled = marking || !!stats?.todayRecord || !location || distance > 150 || accuracy > 100;
 
+  const todayRecord = stats?.todayRecord;
+  // Check-out is only possible after check-in and while inside the office zone
+  const isInsideZone = !!location && distance <= 150 && accuracy <= 100;
+  const canCheckOut = !!todayRecord && !todayRecord.checkOutTime && isInsideZone;
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -202,6 +251,23 @@ const EmployeeDashboard = () => {
               <CheckCircle2 size={18} />
               {marking ? 'Verifying…' : 'Check in'}
             </button>
+            {todayRecord && todayRecord.checkOutTime && (
+              <button disabled className="btn btn-md btn-secondary">
+                <LogOut size={18} />
+                Out {todayRecord.checkOutTime}
+              </button>
+            )}
+            {todayRecord && !todayRecord.checkOutTime && (
+              <button
+                onClick={markCheckOut}
+                disabled={checkingOut || !canCheckOut}
+                title={!isInsideZone ? 'Check-out is only available inside the office zone' : undefined}
+                className="btn btn-md btn-secondary"
+              >
+                <LogOut size={18} />
+                {checkingOut ? 'Please wait…' : 'Check out'}
+              </button>
+            )}
             <button
               onClick={() => setShowHalfDayModal(true)}
               disabled={markingHalfDay || !stats?.todayRecord || stats?.todayRecord?.isHalfDay}
@@ -289,6 +355,7 @@ const EmployeeDashboard = () => {
                 <tr className="border-b border-slate-200 bg-slate-50/60">
                   <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Date</th>
                   <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-in time</th>
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-out time</th>
                   <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Status</th>
                   <th className="px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-400">Penalty</th>
                 </tr>
@@ -300,6 +367,7 @@ const EmployeeDashboard = () => {
                       {new Date(record.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td className="px-6 py-3.5 text-slate-600">{record.checkInTime || '--:--'}</td>
+                    <td className="px-6 py-3.5 text-slate-600">{record.checkOutTime || '--:--'}</td>
                     <td className="px-6 py-3.5">
                       <span className={`badge ${
                         record.status === 'Present' ? 'badge-success' :
@@ -330,7 +398,7 @@ const EmployeeDashboard = () => {
                 ))}
                 {attendance.length === 0 && (
                   <tr>
-                    <td colSpan="4">
+                    <td colSpan="5">
                       <div className="flex flex-col items-center gap-2 py-14 text-center">
                         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                           <Activity size={20} />
