@@ -5,6 +5,15 @@ import ExcelJS from 'exceljs';
 // Count words in a string (used to enforce the 200-word remarks limit)
 const countWords = (text) => (text ? text.trim().split(/\s+/).filter(Boolean).length : 0);
 
+// Normalize Indian mobile numbers to last 10 digits
+// Handles: +91XXXXXXXXXX, 91XXXXXXXXXX, 0XXXXXXXXXX, XXXXXXXXXX, with spaces/dashes
+const normalizeMobile = (raw) => {
+  if (!raw) return '';
+  const digits = String(raw).replace(/\D/g, '');
+  // Take last 10 digits (handles +91, 91, 0 prefixes)
+  return digits.slice(-10);
+};
+
 // @desc    Add a channel partner visit
 // @route   POST /api/channel-partners
 // @access  Private
@@ -31,6 +40,20 @@ const addChannelPartner = async (req, res, next) => {
     if (countWords(remarks) > 200) {
       res.status(400);
       throw new Error('Remarks cannot exceed 200 words');
+    }
+
+    // Check for duplicate phone number across ALL employees (including self)
+    const normalized = normalizeMobile(cpMobile);
+    if (normalized.length === 10) {
+      const allCPs = await ChannelPartner.find({}, 'cpMobile employee');
+      const duplicate = allCPs.find((cp) => normalizeMobile(cp.cpMobile) === normalized);
+      if (duplicate) {
+        res.status(409);
+        if (duplicate.employee.toString() === employee._id.toString()) {
+          throw new Error('You have already added this channel partner.');
+        }
+        throw new Error('This channel partner is already added by someone. Check with your team.');
+      }
     }
 
     const record = await ChannelPartner.create({
@@ -190,6 +213,17 @@ const updateChannelPartner = async (req, res, next) => {
     if (countWords(remarks) > 200) {
       res.status(400);
       throw new Error('Remarks cannot exceed 200 words');
+    }
+
+    // Check for duplicate phone number (exclude the record being edited)
+    const normalized = normalizeMobile(cpMobile);
+    if (normalized.length === 10) {
+      const allCPs = await ChannelPartner.find({ _id: { $ne: record._id } }, 'cpMobile');
+      const duplicate = allCPs.find((cp) => normalizeMobile(cp.cpMobile) === normalized);
+      if (duplicate) {
+        res.status(409);
+        throw new Error('This channel partner is already added by someone. Check with your team.');
+      }
     }
 
     record.cpName = cpName;
