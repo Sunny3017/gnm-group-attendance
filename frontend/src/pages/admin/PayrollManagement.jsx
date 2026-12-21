@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Download, RefreshCw, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -11,7 +11,7 @@ const PayrollManagement = () => {
   const [year, setYear] = useState(new Date().getFullYear());
   const [generating, setGenerating] = useState(false);
 
-  const fetchPayroll = async () => {
+  const fetchPayroll = useCallback(async () => {
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
       const { data } = await axios.get(`${API_BASE_URL}/api/payroll`, {
@@ -19,16 +19,19 @@ const PayrollManagement = () => {
         headers: { Authorization: `Bearer ${userInfo.token}` }
       });
       setPayroll(data);
-    } catch (err) {
+    } catch {
       toast.error('Failed to fetch payroll');
     } finally {
       setLoading(false);
     }
-  };
+  }, [month, year]);
 
   useEffect(() => {
-    fetchPayroll();
-  }, [month, year]);
+    const load = async () => {
+      await fetchPayroll();
+    };
+    load();
+  }, [fetchPayroll]);
 
   const generateAllPayroll = async () => {
     setGenerating(true);
@@ -46,7 +49,7 @@ const PayrollManagement = () => {
       }
       toast.success('Payroll generated for all employees');
       fetchPayroll();
-    } catch (err) {
+    } catch {
       toast.error('Generation failed');
     } finally {
       setGenerating(false);
@@ -69,7 +72,7 @@ const PayrollManagement = () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-    } catch (err) {
+    } catch {
       toast.error('Export failed');
     }
   };
@@ -84,8 +87,8 @@ const PayrollManagement = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Payroll</h1>
-          <p className="mt-1 text-sm text-slate-500">Calculate and manage employee salaries (1st to month end)</p>
+          <h1 className="text-xl font-semibold tracking-tight text-black dark:text-white">Payroll</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Calculate and manage employee salaries (1st to month end)</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn btn-md btn-primary" onClick={generateAllPayroll} disabled={generating}>
@@ -122,36 +125,36 @@ const PayrollManagement = () => {
           <div key={record._id} className="card flex flex-col p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-sm font-medium text-slate-900">{record.employee?.fullName}</h3>
-                <p className="mt-0.5 text-xs text-slate-500">{record.employee?.employeeId} · {record.employee?.department}</p>
+                <h3 className="text-sm font-medium text-black dark:text-white">{record.employee?.fullName}</h3>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{record.employee?.employeeId} · {record.employee?.department}</p>
               </div>
               <span className={`badge ${record.status === 'Paid' ? 'badge-success' : 'badge-warning'}`}>{record.status}</span>
             </div>
 
-            <dl className="mt-4 space-y-2 rounded-lg bg-slate-50 p-4 text-sm">
+            <dl className="mt-4 space-y-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 p-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-slate-500">Base salary</dt>
-                <dd className="font-medium text-slate-900">₹{record.employee?.monthlySalary}</dd>
+                <dt className="text-slate-500 dark:text-slate-400">Base salary</dt>
+                <dd className="font-medium text-black dark:text-white">₹{record.employee?.monthlySalary}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Penalties</dt>
-                <dd className="font-medium text-red-600">-₹{(record.latePenaltyAmount || 0) + (record.halfDayPenaltyAmount || 0)}</dd>
+                <dt className="text-slate-500 dark:text-slate-400">Penalties</dt>
+                <dd className="font-medium text-red-600 dark:text-red-400">-₹{(record.latePenaltyAmount || 0) + (record.halfDayPenaltyAmount || 0)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Leave deductions</dt>
-                <dd className="font-medium text-red-600">-₹{record.leaveDeductionAmount}</dd>
+                <dt className="text-slate-500 dark:text-slate-400">Leave deductions</dt>
+                <dd className="font-medium text-red-600 dark:text-red-400">-₹{record.leaveDeductionAmount}</dd>
               </div>
-              <div className="flex justify-between border-t border-slate-200 pt-2">
-                <dt className="font-medium text-slate-900">Net payable</dt>
-                <dd className="font-semibold text-slate-900">₹{record.finalSalary}</dd>
+              <div className="flex justify-between border-t border-slate-200 dark:border-slate-800 pt-2">
+                <dt className="font-medium text-black dark:text-white">Net payable</dt>
+                <dd className="font-semibold text-black dark:text-white">₹{record.finalSalary}</dd>
               </div>
             </dl>
 
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-500 sm:grid-cols-4">
-              <div>Present <span className="font-medium text-slate-900">{record.presentDays}</span></div>
-              <div>Late <span className="font-medium text-slate-900">{record.lateDays}</span></div>
-              <div>Half <span className="font-medium text-slate-900">{record.halfDays}</span></div>
-              <div>Extra leave <span className="font-medium text-slate-900">{record.extraLeaveDays}</span></div>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-slate-400 sm:grid-cols-4">
+              <div>Present <span className="font-medium text-black dark:text-white">{record.presentDays}</span></div>
+              <div>Late <span className="font-medium text-black dark:text-white">{record.lateDays}</span></div>
+              <div>Half <span className="font-medium text-black dark:text-white">{record.halfDays}</span></div>
+              <div>Extra leave <span className="font-medium text-black dark:text-white">{record.extraLeaveDays}</span></div>
             </div>
 
             <button
@@ -178,11 +181,11 @@ const PayrollManagement = () => {
 
       {payroll.length === 0 && (
         <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500">
             <FileText size={20} />
           </div>
-          <div className="text-sm font-medium text-slate-700">No payroll records</div>
-          <p className="max-w-sm text-sm text-slate-400">No payroll records found for this period. Click "Generate payroll" to calculate.</p>
+          <div className="text-sm font-medium text-slate-700 dark:text-slate-200">No payroll records</div>
+          <p className="max-w-sm text-sm text-slate-400 dark:text-slate-500">No payroll records found for this period. Click "Generate payroll" to calculate.</p>
         </div>
       )}
     </div>

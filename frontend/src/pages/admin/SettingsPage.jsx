@@ -30,7 +30,7 @@ const SettingsPage = () => {
         });
         setProfile(data);
         setUsername(data.username || '');
-      } catch (err) {
+      } catch {
         toast.error('Failed to load profile');
       } finally {
         setLoading(false);
@@ -103,20 +103,20 @@ const SettingsPage = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">Settings</h1>
-        <p className="mt-1 text-sm text-slate-500">Manage your account credentials</p>
+        <h1 className="text-xl font-semibold tracking-tight text-black dark:text-white">Settings</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage your account credentials</p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Profile */}
         <form onSubmit={handleProfileSubmit} className="card p-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
               <User size={18} />
             </span>
             <div>
-              <div className="text-sm font-semibold text-slate-900">Profile Details</div>
-              <div className="text-xs text-slate-400">
+              <div className="text-sm font-semibold text-black dark:text-white">Profile Details</div>
+              <div className="text-xs text-slate-400 dark:text-slate-500">
                 {isAdmin ? 'Update your login username' : 'Your account information'}
               </div>
             </div>
@@ -162,12 +162,12 @@ const SettingsPage = () => {
         {/* Password */}
         <form onSubmit={handlePasswordSubmit} className="card p-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
               <Lock size={18} />
             </span>
             <div>
-              <div className="text-sm font-semibold text-slate-900">Change Password</div>
-              <div className="text-xs text-slate-400">Use at least 6 characters</div>
+              <div className="text-sm font-semibold text-black dark:text-white">Change Password</div>
+              <div className="text-xs text-slate-400 dark:text-slate-500">Use at least 6 characters</div>
             </div>
           </div>
 

@@ -49,30 +49,30 @@ const getTodaysQuote = () => {
 };
 
 // A single, auto-scrolling motivational ticker shown above the navbar
+const Ticker = ({ quote }) => (
+  <>
+    {Array.from({ length: 6 }).map((_, i) => (
+      <span key={i} className="flex shrink-0 items-center gap-3 whitespace-nowrap px-6 py-2 text-[13px]">
+        <Megaphone size={14} className="shrink-0 text-amber-400" />
+        <span className="font-semibold tracking-wide text-amber-400">Quote of the day</span>
+        <span className="text-slate-500">•</span>
+        <span className="text-slate-100">{quote}</span>
+        <span className="pl-3 text-amber-400/60">✦</span>
+      </span>
+    ))}
+  </>
+);
+
 const QuoteBanner = () => {
   const quote = useMemo(() => getTodaysQuote(), []);
-
-  const Ticker = () => (
-    <>
-      {Array.from({ length: 6 }).map((_, i) => (
-        <span key={i} className="flex shrink-0 items-center gap-3 whitespace-nowrap px-6 py-2 text-[13px]">
-          <Megaphone size={14} className="shrink-0 text-amber-400" />
-          <span className="font-semibold tracking-wide text-amber-400">Quote of the day</span>
-          <span className="text-slate-500">•</span>
-          <span className="text-slate-100">{quote}</span>
-          <span className="pl-3 text-amber-400/60">✦</span>
-        </span>
-      ))}
-    </>
-  );
 
   return (
     <div className="relative flex items-center overflow-hidden border-b border-slate-800 bg-slate-950">
       <div className="flex animate-marquee items-center">
-        <Ticker />
+        <Ticker quote={quote} />
       </div>
       <div className="flex animate-marquee items-center" aria-hidden="true">
-        <Ticker />
+        <Ticker quote={quote} />
       </div>
     </div>
   );
@@ -82,7 +82,7 @@ const Layout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
+    <div className="flex h-screen overflow-hidden bg-white dark:bg-black">
       {/* Sidebar Overlay for Mobile */}
       {isSidebarOpen && (
         <div

@@ -39,7 +39,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-screen bg-white dark:bg-black">
       {/* Left: brand panel */}
       <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-slate-950 p-12 lg:flex xl:p-16">
         {/* subtle grid + glow */}
@@ -121,24 +121,24 @@ const LoginPage = () => {
         >
           {/* mobile brand */}
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-slate-800">
               <Building2 size={20} />
             </div>
-            <span className="text-lg font-semibold tracking-tight text-slate-900">GNM Real Estate</span>
+            <span className="text-lg font-semibold tracking-tight text-black dark:text-white">GNM Real Estate</span>
           </div>
 
           <div className="mb-8">
-            <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Sign in</h2>
-            <p className="mt-1.5 text-sm text-slate-500">Select your portal and continue to the dashboard.</p>
+            <h2 className="text-2xl font-semibold tracking-tight text-black dark:text-white">Sign in</h2>
+            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Select your portal and continue to the dashboard.</p>
           </div>
 
           {/* Role switcher */}
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+          <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
             <button
               type="button"
               onClick={() => setRole('Admin')}
               className={`flex items-center justify-center gap-2 rounded-md py-2 text-sm font-medium transition-all ${
-                role === 'Admin' ? 'bg-white text-slate-900 shadow-card' : 'text-slate-500 hover:text-slate-700'
+                role === 'Admin' ? 'bg-white text-black shadow-card dark:bg-slate-700 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               <ShieldCheck size={16} />
@@ -148,7 +148,7 @@ const LoginPage = () => {
               type="button"
               onClick={() => setRole('Employee')}
               className={`flex items-center justify-center gap-2 rounded-md py-2 text-sm font-medium transition-all ${
-                role === 'Employee' ? 'bg-white text-slate-900 shadow-card' : 'text-slate-500 hover:text-slate-700'
+                role === 'Employee' ? 'bg-white text-black shadow-card dark:bg-slate-700 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               <Briefcase size={16} />

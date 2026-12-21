@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -42,23 +42,26 @@ const EmployeeManagement = () => {
     weeklyOff: 'Tuesday',
   });
 
-  const fetchEmployees = async () => {
+  const fetchEmployees = useCallback(async () => {
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
       const { data } = await axios.get(`${API_BASE_URL}/api/employees`, {
         headers: { Authorization: `Bearer ${userInfo.token}` }
       });
       setEmployees(data);
-    } catch (err) {
+    } catch {
       toast.error('Failed to retrieve personnel records');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchEmployees();
-  }, []);
+    const load = async () => {
+      await fetchEmployees();
+    };
+    load();
+  }, [fetchEmployees]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -91,7 +94,7 @@ const EmployeeManagement = () => {
         });
         toast.success('Record purged');
         fetchEmployees();
-      } catch (err) {
+      } catch {
         toast.error('Decommissioning failed');
       }
     }
@@ -114,8 +117,8 @@ const EmployeeManagement = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Personnel Directory</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage your team members and their records.</p>
+          <h1 className="text-xl font-semibold tracking-tight text-black dark:text-white">Personnel Directory</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage your team members and their records.</p>
         </div>
         <button
           onClick={() => {
@@ -137,7 +140,7 @@ const EmployeeManagement = () => {
       {/* Toolbar */}
       <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={16} />
           <input
             type="text"
             placeholder="Search by name, ID, or department…"
@@ -154,11 +157,11 @@ const EmployeeManagement = () => {
       {/* Table */}
       {filteredEmployees.length === 0 ? (
         <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
             <Users size={20} />
           </div>
-          <div className="text-sm font-medium text-slate-700">No employees found</div>
-          <p className="max-w-sm text-sm text-slate-400">
+          <div className="text-sm font-medium text-slate-700 dark:text-slate-200">No employees found</div>
+          <p className="max-w-sm text-sm text-slate-400 dark:text-slate-500">
             {searchQuery
               ? 'No records match your search. Try a different name, ID, or department.'
               : 'Get started by onboarding your first team member.'}
@@ -169,21 +172,21 @@ const EmployeeManagement = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/60">
-                  <th className="px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Employee</th>
-                  <th className="px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">ID</th>
-                  <th className="px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Department</th>
-                  <th className="px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Designation</th>
-                  <th className="px-5 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-400">Monthly Salary</th>
-                  <th className="px-5 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-400">Actions</th>
+                <tr className="border-b border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-800/40">
+                  <th className="px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Employee</th>
+                  <th className="px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">ID</th>
+                  <th className="px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Department</th>
+                  <th className="px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Designation</th>
+                  <th className="px-5 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Monthly Salary</th>
+                  <th className="px-5 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredEmployees.map((emp) => (
-                  <tr key={emp._id} className="group transition-colors hover:bg-slate-50/70">
+                  <tr key={emp._id} className="group transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-sm font-semibold text-slate-600">
+                        <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                           {emp.profilePhoto ? (
                             <img src={`${API_BASE_URL}${emp.profilePhoto}`} className="h-full w-full object-cover" />
                           ) : (
@@ -191,8 +194,8 @@ const EmployeeManagement = () => {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-medium text-slate-900">{emp.fullName}</div>
-                          <div className="flex items-center gap-2 text-xs text-slate-400">
+                          <div className="font-medium text-black dark:text-white">{emp.fullName}</div>
+                          <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
                             <span className="inline-flex items-center gap-1"><Mail size={12} /> {emp.email}</span>
                             <span className="hidden items-center gap-1 sm:inline-flex"><Phone size={12} /> {emp.mobile}</span>
                           </div>
@@ -202,9 +205,9 @@ const EmployeeManagement = () => {
                     <td className="px-5 py-3.5">
                       <span className="badge badge-neutral">{emp.employeeId}</span>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600">{emp.department}</td>
-                    <td className="px-5 py-3.5 text-slate-600">{emp.designation}</td>
-                    <td className="px-5 py-3.5 text-right font-medium text-slate-900">₹{emp.monthlySalary.toLocaleString()}</td>
+                    <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300">{emp.department}</td>
+                    <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300">{emp.designation}</td>
+                    <td className="px-5 py-3.5 text-right font-medium text-black dark:text-white">₹{emp.monthlySalary.toLocaleString()}</td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1">
                         <button
@@ -225,7 +228,7 @@ const EmployeeManagement = () => {
                         </button>
                         <button
                           onClick={() => deleteEmployee(emp._id)}
-                          className="icon-btn-sm hover:bg-red-50 hover:text-red-600"
+                          className="icon-btn-sm hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                           aria-label="Delete employee"
                         >
                           <Trash2 size={16} />
@@ -237,10 +240,10 @@ const EmployeeManagement = () => {
               </tbody>
             </table>
           </div>
-          <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-400">
+          <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
             <div>
-              Showing <span className="font-medium text-slate-600">{filteredEmployees.length}</span> of{' '}
-              <span className="font-medium text-slate-600">{employees.length}</span> results
+              Showing <span className="font-medium text-slate-600 dark:text-slate-300">{filteredEmployees.length}</span> of{' '}
+              <span className="font-medium text-slate-600 dark:text-slate-300">{employees.length}</span> results
             </div>
             <div className="flex items-center gap-1">
               <button className="icon-btn-sm" aria-label="Previous page"><ChevronLeft size={16} /></button>
@@ -267,14 +270,14 @@ const EmployeeManagement = () => {
               initial={{ opacity: 0, y: 8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
-              className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-pop"
+              className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-pop dark:border-slate-800 dark:bg-black"
             >
-              <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">
+                  <h2 className="text-base font-semibold text-black dark:text-white">
                     {editingEmployee ? 'Edit employee' : 'Onboard new employee'}
                   </h2>
-                  <p className="text-xs text-slate-400">Personnel registration</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">Personnel registration</p>
                 </div>
                 <button className="icon-btn-sm" onClick={() => setShowModal(false)} aria-label="Close">
                   <X size={18} />
@@ -328,7 +331,7 @@ const EmployeeManagement = () => {
                 </form>
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4">
+              <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
                 <button
                   type="button"
                   className="btn btn-md btn-secondary"

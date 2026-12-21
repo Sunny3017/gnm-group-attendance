@@ -237,8 +237,8 @@ const EmployeeDashboard = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Employee Portal</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage your attendance and monthly payroll.</p>
+          <h1 className="text-xl font-semibold tracking-tight text-black dark:text-white">Employee Portal</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage your attendance and monthly payroll.</p>
         </div>
 
         <div className="flex flex-col items-stretch gap-2 sm:items-end">
@@ -278,7 +278,7 @@ const EmployeeDashboard = () => {
               Mark half-day
             </button>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-400 dark:text-slate-500">
             {!marking &&
               (!location
                 ? 'Waiting for GPS'
@@ -328,12 +328,12 @@ const EmployeeDashboard = () => {
           <div key={card.title} className="card p-5">
             <div className="flex items-center justify-between">
               <span className="eyebrow">{card.title}</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                 <card.icon size={18} />
               </span>
             </div>
-            <div className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">{card.value}</div>
-            <div className="mt-1 text-xs text-slate-400">{card.label}</div>
+            <div className="mt-3 text-2xl font-semibold tracking-tight text-black dark:text-white">{card.value}</div>
+            <div className="mt-1 text-xs text-slate-400 dark:text-slate-500">{card.label}</div>
           </div>
         ))}
       </div>
@@ -341,10 +341,10 @@ const EmployeeDashboard = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Activity log */}
         <div className="card overflow-hidden lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-4">
             <div className="flex items-center gap-2">
-              <Activity size={18} className="text-slate-400" />
-              <h3 className="text-sm font-semibold text-slate-900">Activity log</h3>
+              <Activity size={18} className="text-slate-400 dark:text-slate-500" />
+              <h3 className="text-sm font-semibold text-black dark:text-white">Activity log</h3>
             </div>
             <button onClick={() => navigate('/attendance')} className="btn btn-sm btn-ghost">View all</button>
           </div>
@@ -352,22 +352,22 @@ const EmployeeDashboard = () => {
           <div className="overflow-x-auto custom-scrollbar">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/60">
-                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Date</th>
-                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-in time</th>
-                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-out time</th>
-                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Status</th>
-                  <th className="px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-400">Penalty</th>
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40">
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Date</th>
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Check-in time</th>
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Check-out time</th>
+                  <th className="px-6 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Status</th>
+                  <th className="px-6 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Penalty</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {attendance.slice(0, 8).map((record) => (
-                  <tr key={record._id} className="transition-colors hover:bg-slate-50/70">
-                    <td className="px-6 py-3.5 font-medium text-slate-700">
+                  <tr key={record._id} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
+                    <td className="px-6 py-3.5 font-medium text-slate-700 dark:text-slate-200">
                       {new Date(record.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
-                    <td className="px-6 py-3.5 text-slate-600">{record.checkInTime || '--:--'}</td>
-                    <td className="px-6 py-3.5 text-slate-600">{record.checkOutTime || '--:--'}</td>
+                    <td className="px-6 py-3.5 text-slate-600 dark:text-slate-300">{record.checkInTime || '--:--'}</td>
+                    <td className="px-6 py-3.5 text-slate-600 dark:text-slate-300">{record.checkOutTime || '--:--'}</td>
                     <td className="px-6 py-3.5">
                       <span className={`badge ${
                         record.status === 'Present' ? 'badge-success' :
@@ -383,15 +383,15 @@ const EmployeeDashboard = () => {
                       {record.penaltyAmount > 0 ? (
                         <div className="space-y-0.5">
                           {record.latePenalty > 0 && (
-                            <div className="text-xs text-slate-500">Late: ₹{record.latePenalty}</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">Late: ₹{record.latePenalty}</div>
                           )}
                           {record.halfDayPenalty > 0 && (
-                            <div className="text-xs text-slate-500">Half-day: ₹{record.halfDayPenalty}</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">Half-day: ₹{record.halfDayPenalty}</div>
                           )}
-                          <div className="text-sm font-medium text-red-600">Total: ₹{record.penaltyAmount}</div>
+                          <div className="text-sm font-medium text-red-600 dark:text-red-400">Total: ₹{record.penaltyAmount}</div>
                         </div>
                       ) : (
-                        <span className="text-slate-400">--</span>
+                        <span className="text-slate-400 dark:text-slate-500">--</span>
                       )}
                     </td>
                   </tr>
@@ -400,10 +400,10 @@ const EmployeeDashboard = () => {
                   <tr>
                     <td colSpan="5">
                       <div className="flex flex-col items-center gap-2 py-14 text-center">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500">
                           <Activity size={20} />
                         </div>
-                        <div className="text-sm font-medium text-slate-700">No activity yet</div>
+                        <div className="text-sm font-medium text-slate-700 dark:text-slate-200">No activity yet</div>
                       </div>
                     </td>
                   </tr>
@@ -416,32 +416,32 @@ const EmployeeDashboard = () => {
         {/* Payroll overview */}
         <div className="card p-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900">Payroll overview</h3>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+            <h3 className="text-sm font-semibold text-black dark:text-white">Payroll overview</h3>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
               <FileText size={18} />
             </span>
           </div>
 
-          <div className="mt-5 rounded-lg bg-slate-50 p-5">
+          <div className="mt-5 rounded-lg bg-slate-50 dark:bg-slate-800/50 p-5">
             <div className="eyebrow">Net payable</div>
-            <div className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">₹{stats?.currentMonthSalary || 0}</div>
-            <div className="mt-1 text-xs text-slate-400">
+            <div className="mt-1 text-3xl font-semibold tracking-tight text-black dark:text-white">₹{stats?.currentMonthSalary || 0}</div>
+            <div className="mt-1 text-xs text-slate-400 dark:text-slate-500">
               {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })} cycle
             </div>
           </div>
 
           <dl className="mt-5 space-y-3 text-sm">
             <div className="flex items-center justify-between">
-              <dt className="text-slate-500">Total working days</dt>
-              <dd className="font-medium text-slate-900">30</dd>
+              <dt className="text-slate-500 dark:text-slate-400">Total working days</dt>
+              <dd className="font-medium text-black dark:text-white">30</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-slate-500">Attendance score</dt>
-              <dd className="font-medium text-slate-900">{stats?.presentDays || 0} days</dd>
+              <dt className="text-slate-500 dark:text-slate-400">Attendance score</dt>
+              <dd className="font-medium text-black dark:text-white">{stats?.presentDays || 0} days</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-slate-500">Penalty deductions</dt>
-              <dd className="font-medium text-red-600">₹{stats?.latePenalties || 0}</dd>
+              <dt className="text-slate-500 dark:text-slate-400">Penalty deductions</dt>
+              <dd className="font-medium text-red-600 dark:text-red-400">₹{stats?.latePenalties || 0}</dd>
             </div>
           </dl>
 
@@ -462,19 +462,19 @@ const EmployeeDashboard = () => {
           <motion.div
             initial={{ opacity: 0, y: 8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-pop"
+            className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-black shadow-pop"
           >
             <div className="px-6 py-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400">
                 <Clock size={20} />
               </span>
-              <h3 className="mt-4 text-base font-semibold text-slate-900">Mark half-day?</h3>
-              <p className="mt-2 text-sm text-slate-500">
+              <h3 className="mt-4 text-base font-semibold text-black dark:text-white">Mark half-day?</h3>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                 Are you sure you want to mark your attendance as a half-day? This will automatically deduct
-                {' '}<span className="font-medium text-red-600">half of your daily salary</span>.
+                {' '}<span className="font-medium text-red-600 dark:text-red-400">half of your daily salary</span>.
               </p>
             </div>
-            <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4">
+            <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 px-6 py-4">
               <button className="btn btn-md btn-secondary" onClick={() => setShowHalfDayModal(false)}>
                 Cancel
               </button>

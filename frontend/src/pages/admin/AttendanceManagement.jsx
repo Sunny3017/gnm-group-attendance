@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Download, Edit2, Plus, X, RefreshCw, CalendarX, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -56,7 +56,7 @@ const AttendanceManagement = () => {
 
   const calendarDays = viewMode === 'calendar' && filters.employeeId ? getDaysInMonth(selectedMonth, selectedYear) : [];
 
-  const fetchEmployees = async () => {
+  const fetchEmployees = useCallback(async () => {
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
       const { data } = await axios.get(`${API_BASE_URL}/api/employees`, {
@@ -66,9 +66,9 @@ const AttendanceManagement = () => {
     } catch (err) {
       console.error(err);
     }
-  };
+  }, []);
 
-  const fetchAttendance = async () => {
+  const fetchAttendance = useCallback(async () => {
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
       let queryParams = { ...filters };
@@ -94,20 +94,26 @@ const AttendanceManagement = () => {
         headers: { Authorization: `Bearer ${userInfo.token}` }
       });
       setAttendance(data);
-    } catch (err) {
+    } catch {
       toast.error('Failed to fetch attendance');
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchEmployees();
-  }, []);
-
-  useEffect(() => {
-    fetchAttendance();
   }, [filters, viewMode, selectedMonth, selectedYear]);
+
+  useEffect(() => {
+    const load = async () => {
+      await fetchEmployees();
+    };
+    load();
+  }, [fetchEmployees]);
+
+  useEffect(() => {
+    const load = async () => {
+      await fetchAttendance();
+    };
+    load();
+  }, [fetchAttendance]);
 
   const handleOpenAddModal = (date = '') => {
     let dateStr = '';
@@ -192,7 +198,7 @@ const AttendanceManagement = () => {
         headers: { Authorization: `Bearer ${userInfo.token}` }
       });
       toast.success('Payroll synchronized with updated attendance');
-    } catch (err) {
+    } catch {
       toast.error('Failed to sync payroll');
     } finally {
       setSyncingPayroll(false);
@@ -222,7 +228,7 @@ const AttendanceManagement = () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-    } catch (err) {
+    } catch {
       toast.error('Export failed');
     }
   };
@@ -237,20 +243,20 @@ const AttendanceManagement = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Attendance Records</h1>
-          <p className="mt-1 text-sm text-slate-500">View and manage employee daily attendance</p>
+          <h1 className="text-xl font-semibold tracking-tight text-black dark:text-white">Attendance Records</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">View and manage employee daily attendance</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg bg-slate-100 p-1">
+          <div className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
             <button
               onClick={() => setViewMode('list')}
-              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${viewMode === 'list' ? 'bg-white text-slate-900 shadow-card' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${viewMode === 'list' ? 'bg-white text-black shadow-card dark:bg-black dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}
             >
               List
             </button>
             <button
               onClick={() => setViewMode('calendar')}
-              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${viewMode === 'calendar' ? 'bg-white text-slate-900 shadow-card' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${viewMode === 'calendar' ? 'bg-white text-black shadow-card dark:bg-black dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'}`}
             >
               Monthly
             </button>
@@ -371,33 +377,33 @@ const AttendanceManagement = () => {
               }, {})
           ).map(([month, records]) => (
             <div key={month} className="card overflow-hidden">
-              <div className="border-b border-slate-200 px-6 py-4">
-                <h2 className="text-base font-semibold text-slate-900">{month}</h2>
+              <div className="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+                <h2 className="text-base font-semibold text-black dark:text-white">{month}</h2>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/60">
-                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Employee</th>
-                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Date</th>
-                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-in</th>
-                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Check-out</th>
-                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Status</th>
-                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Penalty</th>
-                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400">Action</th>
+                    <tr className="border-b border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-800/40">
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Employee</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Date</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Check-in</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Check-out</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Status</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Penalty</th>
+                      <th className="whitespace-nowrap px-5 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {records.filter(r => r.employee).map((record) => (
-                      <tr key={record._id} className="transition-colors hover:bg-slate-50/70">
-                        <td className="px-5 py-3.5 text-sm text-slate-600">
-                          <div className="font-medium text-slate-900">{record.employee?.fullName}</div>
-                          <div className="text-xs text-slate-400">{record.employee?.employeeId}</div>
+                      <tr key={record._id} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/60">
+                        <td className="px-5 py-3.5 text-sm text-slate-600 dark:text-slate-300">
+                          <div className="font-medium text-black dark:text-white">{record.employee?.fullName}</div>
+                          <div className="text-xs text-slate-400 dark:text-slate-500">{record.employee?.employeeId}</div>
                         </td>
-                        <td className="px-5 py-3.5 text-sm text-slate-600">{new Date(record.date).toLocaleDateString()}</td>
-                        <td className="px-5 py-3.5 text-sm text-slate-600">{record.checkInTime || '--:--'}</td>
-                        <td className="px-5 py-3.5 text-sm text-slate-600">{record.checkOutTime || '--:--'}</td>
-                        <td className="px-5 py-3.5 text-sm text-slate-600">
+                        <td className="px-5 py-3.5 text-sm text-slate-600 dark:text-slate-300">{new Date(record.date).toLocaleDateString()}</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-600 dark:text-slate-300">{record.checkInTime || '--:--'}</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-600 dark:text-slate-300">{record.checkOutTime || '--:--'}</td>
+                        <td className="px-5 py-3.5 text-sm text-slate-600 dark:text-slate-300">
                           <span className={`badge ${
                             record.status === 'Present' ? 'badge-success' :
                             record.status === 'Late' ? 'badge-warning' :
@@ -409,22 +415,22 @@ const AttendanceManagement = () => {
                             {record.status}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-sm text-slate-600">
+                        <td className="px-5 py-3.5 text-sm text-slate-600 dark:text-slate-300">
                           {record.penaltyAmount > 0 ? (
                             <div className="space-y-0.5">
                               {record.latePenalty > 0 && (
-                                <div className="text-xs font-medium text-red-600">Late: ₹{record.latePenalty}</div>
+                                <div className="text-xs font-medium text-red-600 dark:text-red-400">Late: ₹{record.latePenalty}</div>
                               )}
                               {record.halfDayPenalty > 0 && (
-                                <div className="text-xs font-medium text-amber-600">Half-Day: ₹{record.halfDayPenalty}</div>
+                                <div className="text-xs font-medium text-amber-600 dark:text-amber-400">Half-Day: ₹{record.halfDayPenalty}</div>
                               )}
-                              <div className="text-sm font-medium text-red-600">Total: ₹{record.penaltyAmount}</div>
+                              <div className="text-sm font-medium text-red-600 dark:text-red-400">Total: ₹{record.penaltyAmount}</div>
                             </div>
                           ) : (
-                            <span className="text-slate-400">--</span>
+                            <span className="text-slate-400 dark:text-slate-500">--</span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5 text-sm text-slate-600">
+                        <td className="px-5 py-3.5 text-sm text-slate-600 dark:text-slate-300">
                           <button
                             onClick={() => handleEdit(record)}
                             className="icon-btn-sm"
@@ -442,11 +448,11 @@ const AttendanceManagement = () => {
           ))}
           {attendance.length === 0 && (
             <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
                 <CalendarX size={20} />
               </div>
-              <div className="text-sm font-medium text-slate-700">No attendance records</div>
-              <p className="max-w-sm text-sm text-slate-400">Try adjusting the filters.</p>
+              <div className="text-sm font-medium text-slate-700 dark:text-slate-200">No attendance records</div>
+              <p className="max-w-sm text-sm text-slate-400 dark:text-slate-500">Try adjusting the filters.</p>
             </div>
           )}
         </div>
@@ -454,30 +460,30 @@ const AttendanceManagement = () => {
         <div className="space-y-6">
           {!filters.employeeId ? (
             <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
                 <Users size={20} />
               </div>
-              <div className="text-sm font-medium text-slate-700">Select an employee</div>
-              <p className="max-w-sm text-sm text-slate-400">Choose an employee to view their monthly attendance details.</p>
+              <div className="text-sm font-medium text-slate-700 dark:text-slate-200">Select an employee</div>
+              <p className="max-w-sm text-sm text-slate-400 dark:text-slate-500">Choose an employee to view their monthly attendance details.</p>
             </div>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
                 <div className="card p-5">
                   <div className="eyebrow">Present</div>
-                  <div className="mt-2 text-2xl font-semibold tracking-tight text-emerald-600">{attendance.filter(a => a.status === 'Present').length}</div>
+                  <div className="mt-2 text-2xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-400">{attendance.filter(a => a.status === 'Present').length}</div>
                 </div>
                 <div className="card p-5">
                   <div className="eyebrow">Late</div>
-                  <div className="mt-2 text-2xl font-semibold tracking-tight text-amber-600">{attendance.filter(a => a.status === 'Late').length}</div>
+                  <div className="mt-2 text-2xl font-semibold tracking-tight text-amber-600 dark:text-amber-400">{attendance.filter(a => a.status === 'Late').length}</div>
                 </div>
                 <div className="card p-5">
                   <div className="eyebrow">Half-Day</div>
-                  <div className="mt-2 text-2xl font-semibold tracking-tight text-orange-600">{attendance.filter(a => a.status === 'Half-Day').length}</div>
+                  <div className="mt-2 text-2xl font-semibold tracking-tight text-orange-600 dark:text-orange-400">{attendance.filter(a => a.status === 'Half-Day').length}</div>
                 </div>
                 <div className="card p-5">
                   <div className="eyebrow">Total Penalty</div>
-                  <div className="mt-2 text-2xl font-semibold tracking-tight text-red-600">₹{attendance.reduce((acc, a) => acc + (a.penaltyAmount || 0), 0)}</div>
+                  <div className="mt-2 text-2xl font-semibold tracking-tight text-red-600 dark:text-red-400">₹{attendance.reduce((acc, a) => acc + (a.penaltyAmount || 0), 0)}</div>
                 </div>
                 <div className="col-span-2 flex items-center sm:col-span-1">
                   <button
@@ -512,14 +518,14 @@ const AttendanceManagement = () => {
                     key={dateStr}
                     className={`flex min-h-[110px] flex-col justify-between rounded-lg border p-4 transition-colors ${
                       record 
-                        ? 'border-slate-200 bg-white hover:border-slate-300' 
-                        : 'border-dashed border-slate-200 bg-slate-50/40'
+                        ? 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-black dark:hover:border-slate-600' 
+                        : 'border-dashed border-slate-200 bg-slate-50/40 dark:border-slate-800 dark:bg-slate-800/40'
                     }`}
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">{new Date(date).toLocaleDateString('en-US', { weekday: 'short' })}</div>
-                        <div className="text-lg font-semibold text-slate-900">{new Date(date).getDate()}</div>
+                        <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">{new Date(date).toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                        <div className="text-lg font-semibold text-black dark:text-white">{new Date(date).getDate()}</div>
                       </div>
                       {record && (
                         <button 
@@ -545,15 +551,15 @@ const AttendanceManagement = () => {
                           {record.status}
                         </span>
                         {record.checkInTime && record.checkInTime !== 'Half-Day-Manual' && (
-                          <div className="text-xs text-slate-500">
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
                             Check-in: {record.checkInTime}
                           </div>
                         )}
                         {record.penaltyAmount > 0 && (
                           <div>
-                            <div className="text-xs font-medium text-red-600">Total: ₹{record.penaltyAmount}</div>
+                            <div className="text-xs font-medium text-red-600 dark:text-red-400">Total: ₹{record.penaltyAmount}</div>
                             {record.latePenalty > 0 && record.halfDayPenalty > 0 && (
-                              <div className="text-[10px] text-slate-400">(Late + Half-Day)</div>
+                              <div className="text-[10px] text-slate-400 dark:text-slate-500">(Late + Half-Day)</div>
                             )}
                           </div>
                         )}
@@ -561,7 +567,7 @@ const AttendanceManagement = () => {
                     ) : (
                       <button 
                         onClick={() => handleOpenAddModal(date)}
-                        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-300 dark:hover:text-primary-300"
                       >
                         <Plus size={14} /> Add record
                       </button>
@@ -579,9 +585,9 @@ const AttendanceManagement = () => {
       {showEditModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
           <div onClick={() => setShowEditModal(false)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" />
-          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-pop">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <h2 className="text-base font-semibold text-slate-900">Edit attendance</h2>
+          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-pop dark:border-slate-800 dark:bg-black">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+              <h2 className="text-base font-semibold text-black dark:text-white">Edit attendance</h2>
               <button onClick={() => setShowEditModal(false)} className="icon-btn-sm">
                 <X size={18} />
               </button>
@@ -640,7 +646,7 @@ const AttendanceManagement = () => {
                 />
                 <div className="help-text">Auto-calculated as late + half-day</div>
               </div>
-              <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4 -mx-6 -mb-5 mt-2">
+              <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4 -mx-6 -mb-5 mt-2 dark:border-slate-800 dark:bg-slate-800/40">
                 <button className="btn btn-md btn-primary" type="submit">Update record</button>
               </div>
             </form>
@@ -652,9 +658,9 @@ const AttendanceManagement = () => {
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
           <div onClick={() => setShowAddModal(false)} className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" />
-          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-pop">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <h2 className="text-base font-semibold text-slate-900">Add attendance</h2>
+          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-pop dark:border-slate-800 dark:bg-black">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+              <h2 className="text-base font-semibold text-black dark:text-white">Add attendance</h2>
               <button onClick={() => setShowAddModal(false)} className="icon-btn-sm">
                 <X size={18} />
               </button>
@@ -737,7 +743,7 @@ const AttendanceManagement = () => {
                 />
                 <div className="help-text">Auto-calculated as late + half-day</div>
               </div>
-              <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4 -mx-6 -mb-5 mt-2">
+              <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-6 py-4 -mx-6 -mb-5 mt-2 dark:border-slate-800 dark:bg-slate-800/40">
                 <button className="btn btn-md btn-primary" type="submit">Add record</button>
               </div>
             </form>

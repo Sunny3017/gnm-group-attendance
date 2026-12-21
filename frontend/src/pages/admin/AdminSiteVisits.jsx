@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { MapPinned, Inbox, Filter } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -13,44 +13,47 @@ const formatDateTime = (value) =>
     minute: '2-digit',
   });
 
+const authHeader = () => {
+  const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+  return { Authorization: `Bearer ${userInfo.token}` };
+};
+
 const AdminSiteVisits = () => {
   const [records, setRecords] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('');
 
-  const authHeader = () => {
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-    return { Authorization: `Bearer ${userInfo.token}` };
-  };
-
-  const fetchRecords = async (employeeId = '') => {
+  const fetchRecords = useCallback(async (employeeId = '') => {
     try {
       const { data } = await axios.get(`${API_BASE_URL}/api/site-visits`, {
         params: employeeId ? { employeeId } : {},
         headers: authHeader(),
       });
       setRecords(data);
-    } catch (err) {
+    } catch {
       toast.error('Failed to fetch site visits');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchEmployees = async () => {
+  const fetchEmployees = useCallback(async () => {
     try {
       const { data } = await axios.get(`${API_BASE_URL}/api/employees`, { headers: authHeader() });
       setEmployees(data);
-    } catch (err) {
+    } catch {
       // Non-critical — the filter simply stays empty
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchEmployees();
-    fetchRecords();
-  }, []);
+    const init = async () => {
+      await fetchEmployees();
+      await fetchRecords();
+    };
+    init();
+  }, [fetchEmployees, fetchRecords]);
 
   const handleFilter = (e) => {
     const value = e.target.value;
@@ -81,14 +84,14 @@ const AdminSiteVisits = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Site Visits</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-xl font-semibold tracking-tight text-black dark:text-white">Site Visits</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             See every site visit logged by your team, with source and client details.
           </p>
         </div>
 
         <div className="relative">
-          <Filter size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Filter size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <select value={filter} onChange={handleFilter} className="input-select w-full pl-9 sm:w-56">
             <option value="">All employees</option>
             {employees.map((emp) => (
@@ -112,11 +115,11 @@ const AdminSiteVisits = () => {
 
       {records.length === 0 ? (
         <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500">
             <Inbox size={20} />
           </div>
-          <div className="text-sm font-medium text-slate-700">No site visits</div>
-          <p className="max-w-sm text-sm text-slate-400">
+          <div className="text-sm font-medium text-slate-700 dark:text-slate-200">No site visits</div>
+          <p className="max-w-sm text-sm text-slate-400 dark:text-slate-500">
             Visits logged by employees will appear here with their submission time.
           </p>
         </div>
@@ -124,7 +127,7 @@ const AdminSiteVisits = () => {
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1000px] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3 font-medium">Submitted</th>
                   <th className="px-4 py-3 font-medium">Employee</th>
@@ -137,16 +140,16 @@ const AdminSiteVisits = () => {
                   <th className="px-4 py-3 font-medium">Feedback</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {records.map((rec) => (
-                  <tr key={rec._id} className="align-top hover:bg-slate-50/60">
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDateTime(rec.createdAt)}</td>
+                  <tr key={rec._id} className="align-top hover:bg-slate-50/60 dark:hover:bg-slate-800/60">
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-500 dark:text-slate-400">{formatDateTime(rec.createdAt)}</td>
                     <td className="whitespace-nowrap px-4 py-3">
-                      <div className="font-medium text-slate-900">{rec.employee?.fullName || 'Unknown'}</div>
-                      <div className="text-xs text-slate-400">{rec.employee?.employeeId}</div>
+                      <div className="font-medium text-black dark:text-white">{rec.employee?.fullName || 'Unknown'}</div>
+                      <div className="text-xs text-slate-400 dark:text-slate-500">{rec.employee?.employeeId}</div>
                     </td>
-                    <td className="px-4 py-3 font-medium text-slate-800">{rec.projectName}</td>
-                    <td className="max-w-[200px] px-4 py-3 text-slate-600">
+                    <td className="px-4 py-3 font-medium text-slate-800 dark:text-white">{rec.projectName}</td>
+                    <td className="max-w-[200px] px-4 py-3 text-slate-600 dark:text-slate-300">
                       {rec.propertyDetails ? (
                         <span className="line-clamp-3" title={rec.propertyDetails}>{rec.propertyDetails}</span>
                       ) : (
@@ -158,22 +161,22 @@ const AdminSiteVisits = () => {
                         {rec.visitSource}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-600">
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                       {rec.visitSource === 'Channel Partner' ? (
                         <>
-                          <div className="font-medium text-slate-800">{rec.cpName || '—'}</div>
-                          <div className="text-xs text-slate-400">{rec.cpMobile}</div>
+                          <div className="font-medium text-slate-800 dark:text-white">{rec.cpName || '—'}</div>
+                          <div className="text-xs text-slate-400 dark:text-slate-500">{rec.cpMobile}</div>
                         </>
                       ) : (
                         <>
-                          <div className="font-medium text-slate-800">{rec.clientName || '—'}</div>
-                          <div className="text-xs text-slate-400">{rec.clientMobile}</div>
+                          <div className="font-medium text-slate-800 dark:text-white">{rec.clientName || '—'}</div>
+                          <div className="text-xs text-slate-400 dark:text-slate-500">{rec.clientMobile}</div>
                         </>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">{rec.budget || '—'}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">{rec.purpose || '—'}</td>
-                    <td className="max-w-xs px-4 py-3 text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{rec.budget || '—'}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{rec.purpose || '—'}</td>
+                    <td className="max-w-xs px-4 py-3 text-slate-600 dark:text-slate-300">
                       {rec.clientFeedback ? (
                         <span className="line-clamp-3" title={rec.clientFeedback}>{rec.clientFeedback}</span>
                       ) : (

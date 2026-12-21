@@ -15,6 +15,7 @@ import reportRoutes from './routes/reportRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import channelPartnerRoutes from './routes/channelPartnerRoutes.js';
 import siteVisitRoutes from './routes/siteVisitRoutes.js';
+import sourcingRoutes from './routes/sourcingRoutes.js';
 
 // Load env vars
 dotenv.config();
@@ -112,6 +113,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/channel-partners', channelPartnerRoutes);
 app.use('/api/site-visits', siteVisitRoutes);
+app.use('/api/sourcing', sourcingRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

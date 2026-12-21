@@ -26,6 +26,17 @@ import {
   Area
 } from 'recharts';
 
+// Theme-aware tooltip so the hovered data is readable in both light and dark mode
+const ChartTooltip = ({ active, payload, label }) => {
+  if (!active || !payload || !payload.length) return null;
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-pop dark:border-slate-700 dark:bg-slate-800">
+      <div className="mb-0.5 text-slate-500 dark:text-slate-400">{label}</div>
+      <div className="font-semibold text-black dark:text-white">{payload[0].value}</div>
+    </div>
+  );
+};
+
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -110,13 +121,13 @@ const AdminDashboard = () => {
       {/* Header Section */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Executive Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">GNM Real Estate Operations Center</p>
+          <h1 className="text-xl font-semibold tracking-tight text-black dark:text-white">Executive Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">GNM Real Estate Operations Center</p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="btn btn-secondary btn-md">
-            <Calendar size={16} className="text-slate-400" />
+            <Calendar size={16} className="text-slate-400 dark:text-slate-500" />
             {new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
           </span>
           <button type="button" className="btn btn-primary btn-md">
@@ -132,19 +143,19 @@ const AdminDashboard = () => {
           <div key={card.title} className="card p-5">
             <div className="flex items-center justify-between">
               <span className="eyebrow">{card.title}</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                 <card.icon size={18} />
               </span>
             </div>
 
-            <div className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">{card.value}</div>
+            <div className="mt-3 text-2xl font-semibold tracking-tight text-black dark:text-white">{card.value}</div>
 
             <div className="mt-1">
-              <span className="text-xs text-slate-400">{card.label}</span>
+              <span className="text-xs text-slate-400 dark:text-slate-500">{card.label}</span>
             </div>
 
             {card.sub && (
-              <div className="mt-3 border-t border-slate-100 pt-2.5 text-xs font-medium text-slate-600">
+              <div className="mt-3 border-t border-slate-100 pt-2.5 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-300">
                 {card.sub}
               </div>
             )}
@@ -158,10 +169,10 @@ const AdminDashboard = () => {
         <div className="card p-6">
           <div className="mb-5 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Attendance Velocity</h3>
-              <p className="mt-0.5 text-xs text-slate-400">Real-time daily check-ins</p>
+              <h3 className="text-sm font-semibold text-black dark:text-white">Attendance Velocity</h3>
+              <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">Real-time daily check-ins</p>
             </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               <ArrowUpRight size={18} />
             </span>
           </div>
@@ -169,7 +180,7 @@ const AdminDashboard = () => {
           <div className="h-72 w-full min-h-0 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={stats?.attendanceChart}>
-                <CartesianGrid vertical={false} stroke="#eef2f6" />
+                <CartesianGrid vertical={false} stroke="rgba(148,163,184,0.3)" />
                 <XAxis
                   dataKey="date"
                   axisLine={false}
@@ -183,16 +194,7 @@ const AdminDashboard = () => {
                   tick={{ fill: '#94a3b8', fontSize: 11 }}
                   dx={-10}
                 />
-                <Tooltip
-                  cursor={{ stroke: '#e2e8f0' }}
-                  contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #e2e8f0',
-                    boxShadow: '0 12px 28px -8px rgba(16,24,40,0.14)',
-                    padding: '10px 12px',
-                    fontSize: '12px'
-                  }}
-                />
+                <Tooltip cursor={{ stroke: '#94a3b8' }} content={<ChartTooltip />} />
                 <Area
                   type="monotone"
                   dataKey="count"
@@ -202,6 +204,7 @@ const AdminDashboard = () => {
                   fillOpacity={0.1}
                   dot={{ r: 3, strokeWidth: 2, stroke: '#fff' }}
                   activeDot={{ r: 5 }}
+                  isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -212,10 +215,10 @@ const AdminDashboard = () => {
         <div className="card p-6">
           <div className="mb-5 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Daily Check-ins</h3>
-              <p className="mt-0.5 text-xs text-slate-400">Present, late &amp; half-day over 7 days</p>
+              <h3 className="text-sm font-semibold text-black dark:text-white">Daily Check-ins</h3>
+              <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">Present, late &amp; half-day over 7 days</p>
             </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               <TrendingUp size={18} />
             </span>
           </div>
@@ -223,7 +226,7 @@ const AdminDashboard = () => {
           <div className="h-72 w-full min-h-0 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={stats?.attendanceChart}>
-                <CartesianGrid vertical={false} stroke="#eef2f6" />
+                <CartesianGrid vertical={false} stroke="rgba(148,163,184,0.3)" />
                 <XAxis
                   dataKey="date"
                   axisLine={false}
@@ -237,16 +240,7 @@ const AdminDashboard = () => {
                   tick={{ fill: '#94a3b8', fontSize: 11 }}
                   dx={-10}
                 />
-                <Tooltip
-                  cursor={{ stroke: '#e2e8f0' }}
-                  contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #e2e8f0',
-                    boxShadow: '0 12px 28px -8px rgba(16,24,40,0.14)',
-                    padding: '10px 12px',
-                    fontSize: '12px'
-                  }}
-                />
+                <Tooltip cursor={{ stroke: '#94a3b8' }} content={<ChartTooltip />} />
                 <Line
                   type="step"
                   dataKey="count"
@@ -254,6 +248,7 @@ const AdminDashboard = () => {
                   strokeWidth={2}
                   dot={{ r: 3, strokeWidth: 2, stroke: '#fff' }}
                   activeDot={{ r: 5 }}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>

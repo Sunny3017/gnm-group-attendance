@@ -18,6 +18,8 @@ const EmployeePayroll = lazy(() => import('./pages/employee/EmployeePayroll'));
 const EmployeeChannelPartners = lazy(() => import('./pages/employee/EmployeeChannelPartners'));
 const AdminSiteVisits = lazy(() => import('./pages/admin/AdminSiteVisits'));
 const EmployeeSiteVisits = lazy(() => import('./pages/employee/EmployeeSiteVisits'));
+const AdminSourcing = lazy(() => import('./pages/admin/AdminSourcing'));
+const EmployeeSourcing = lazy(() => import('./pages/employee/EmployeeSourcing'));
 const SettingsPage = lazy(() => import('./pages/admin/SettingsPage'));
 
 const App = () => {
@@ -41,6 +43,7 @@ const App = () => {
                 <Route path="leaves" element={<LeaveManagement />} />
                 <Route path="channel-partners" element={<ChannelPartnerManagement />} />
                 <Route path="site-visits" element={<AdminSiteVisits />} />
+                <Route path="sourcing" element={<AdminSourcing />} />
                 <Route path="payroll" element={<PayrollManagement />} />
               </>
             )}
@@ -51,6 +54,7 @@ const App = () => {
                 <Route path="attendance" element={<EmployeeAttendance />} />
                 <Route path="channel-partners" element={<EmployeeChannelPartners />} />
                 <Route path="site-visits" element={<EmployeeSiteVisits />} />
+                <Route path="sourcing" element={<EmployeeSourcing />} />
                 <Route path="payroll" element={<EmployeePayroll />} />
               </>
             )}

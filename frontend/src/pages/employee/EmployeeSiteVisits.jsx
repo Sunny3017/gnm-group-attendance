@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import {
   MapPinned,
@@ -172,27 +172,25 @@ const EmployeeSiteVisits = () => {
   const [form, setForm] = useState(emptyForm);
   const [editForm, setEditForm] = useState(emptyForm);
 
-  const authHeader = () => {
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-    return { Authorization: `Bearer ${userInfo.token}` };
-  };
-
-  const fetchRecords = async () => {
+  const fetchRecords = useCallback(async () => {
     try {
       const { data } = await axios.get(`${API_BASE_URL}/api/site-visits/my`, {
         headers: authHeader(),
       });
       setRecords(data);
-    } catch (err) {
+    } catch {
       toast.error('Failed to fetch your site visits');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchRecords();
-  }, []);
+    const load = async () => {
+      await fetchRecords();
+    };
+    load();
+  }, [fetchRecords]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -283,8 +281,8 @@ const EmployeeSiteVisits = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">Site Visits</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-xl font-semibold tracking-tight text-black dark:text-white">Site Visits</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Log every site visit with its source and client details. Only you and the admin can see these entries.
         </p>
       </div>
@@ -293,12 +291,12 @@ const EmployeeSiteVisits = () => {
         {/* Add form */}
         <form onSubmit={handleSubmit} className="card h-fit p-5 lg:sticky lg:top-6">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-300">
               <MapPinned size={18} />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Add site visit</h2>
-              <p className="text-xs text-slate-400">Fill the details after the visit</p>
+              <h2 className="text-sm font-semibold text-black dark:text-white">Add site visit</h2>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Fill the details after the visit</p>
             </div>
           </div>
 
@@ -315,18 +313,18 @@ const EmployeeSiteVisits = () => {
         {/* My entries */}
         <div className="space-y-4 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">
-              My entries <span className="ml-1 text-slate-400">({records.length})</span>
+            <h2 className="text-sm font-semibold text-black dark:text-white">
+              My entries <span className="ml-1 text-slate-400 dark:text-slate-500">({records.length})</span>
             </h2>
           </div>
 
           {records.length === 0 ? (
             <div className="card flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500">
                 <Inbox size={20} />
               </div>
-              <div className="text-sm font-medium text-slate-700">No entries yet</div>
-              <p className="max-w-sm text-sm text-slate-400">
+              <div className="text-sm font-medium text-slate-700 dark:text-slate-200">No entries yet</div>
+              <p className="max-w-sm text-sm text-slate-400 dark:text-slate-500">
                 Add your first site visit using the form to see it here.
               </p>
             </div>
@@ -337,12 +335,12 @@ const EmployeeSiteVisits = () => {
                   /* Inline edit — opens right inside this card */
                   <form onSubmit={handleUpdate}>
                     <div className="flex items-center gap-2">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-50 dark:bg-primary-500/15 text-primary-600 dark:text-primary-300">
                         <Pencil size={16} />
                       </div>
                       <div>
-                        <h3 className="text-sm font-semibold text-slate-900">Edit entry</h3>
-                        <p className="text-xs text-slate-400">Update the details and save</p>
+                        <h3 className="text-sm font-semibold text-black dark:text-white">Edit entry</h3>
+                        <p className="text-xs text-slate-400 dark:text-slate-500">Update the details and save</p>
                       </div>
                     </div>
 
@@ -365,13 +363,13 @@ const EmployeeSiteVisits = () => {
                   <>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex items-start gap-3">
-                        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-600">
+                        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-600 dark:text-slate-300">
                           {rec.projectName?.[0]?.toUpperCase() || 'S'}
                         </div>
                         <div>
-                          <div className="text-sm font-medium text-slate-900">{rec.projectName}</div>
+                          <div className="text-sm font-medium text-black dark:text-white">{rec.projectName}</div>
                           {rec.propertyDetails && (
-                            <div className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                            <div className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                               <Building2 size={12} /> {rec.propertyDetails}
                             </div>
                           )}
@@ -397,17 +395,17 @@ const EmployeeSiteVisits = () => {
                       </div>
                     </div>
 
-                    <div className="mt-3 grid gap-x-5 gap-y-1 text-sm text-slate-600 sm:grid-cols-2">
+                    <div className="mt-3 grid gap-x-5 gap-y-1 text-sm text-slate-600 dark:text-slate-300 sm:grid-cols-2">
                       {rec.visitSource === 'Channel Partner' ? (
                         <>
                           {rec.cpName && (
                             <span className="inline-flex items-center gap-1">
-                              <User size={13} className="text-slate-400" /> {rec.cpName}
+                              <User size={13} className="text-slate-400 dark:text-slate-500" /> {rec.cpName}
                             </span>
                           )}
                           {rec.cpMobile && (
                             <span className="inline-flex items-center gap-1">
-                              <Phone size={13} className="text-slate-400" /> {rec.cpMobile}
+                              <Phone size={13} className="text-slate-400 dark:text-slate-500" /> {rec.cpMobile}
                             </span>
                           )}
                         </>
@@ -415,31 +413,31 @@ const EmployeeSiteVisits = () => {
                         <>
                           {rec.clientName && (
                             <span className="inline-flex items-center gap-1">
-                              <User size={13} className="text-slate-400" /> {rec.clientName}
+                              <User size={13} className="text-slate-400 dark:text-slate-500" /> {rec.clientName}
                             </span>
                           )}
                           {rec.clientMobile && (
                             <span className="inline-flex items-center gap-1">
-                              <Phone size={13} className="text-slate-400" /> {rec.clientMobile}
+                              <Phone size={13} className="text-slate-400 dark:text-slate-500" /> {rec.clientMobile}
                             </span>
                           )}
                         </>
                       )}
                       {rec.budget && (
                         <span className="inline-flex items-center gap-1">
-                          <Wallet size={13} className="text-slate-400" /> {rec.budget}
+                          <Wallet size={13} className="text-slate-400 dark:text-slate-500" /> {rec.budget}
                         </span>
                       )}
                       {rec.purpose && (
                         <span className="inline-flex items-center gap-1">
-                          <Target size={13} className="text-slate-400" /> {rec.purpose}
+                          <Target size={13} className="text-slate-400 dark:text-slate-500" /> {rec.purpose}
                         </span>
                       )}
                     </div>
 
                     {rec.clientFeedback && (
-                      <p className="mt-3 whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-                        <span className="mb-1 flex items-center gap-1 text-xs font-medium text-slate-400">
+                      <p className="mt-3 whitespace-pre-line rounded-lg bg-slate-50 dark:bg-slate-800/50 p-3 text-sm text-slate-600 dark:text-slate-300">
+                        <span className="mb-1 flex items-center gap-1 text-xs font-medium text-slate-400 dark:text-slate-500">
                           <MessageSquare size={12} /> Client feedback
                         </span>
                         {rec.clientFeedback}
