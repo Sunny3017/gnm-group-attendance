@@ -17,6 +17,9 @@ const addSourcing = async (req, res, next) => {
     cpMobile,
     loan,
     bankName,
+    hasVideo,
+    dealType,
+    dealTypeNote,
   } = req.body;
 
   try {
@@ -46,6 +49,22 @@ const addSourcing = async (req, res, next) => {
       throw new Error('Bank name is required when loan is Yes');
     }
 
+    const videoValue = hasVideo || 'No';
+    if (!['Yes', 'No'].includes(videoValue)) {
+      res.status(400);
+      throw new Error('Video/Pic must be either Yes or No');
+    }
+
+    if (dealType && !['Rental Plan', 'Payment 5%', 'Payment 10%', 'Write'].includes(dealType)) {
+      res.status(400);
+      throw new Error('Invalid deal type selected');
+    }
+
+    if (dealType === 'Write' && (!dealTypeNote || !dealTypeNote.trim())) {
+      res.status(400);
+      throw new Error('Please write the deal type');
+    }
+
     const record = await Sourcing.create({
       employee: employee._id,
       projectName,
@@ -58,6 +77,9 @@ const addSourcing = async (req, res, next) => {
       cpMobile,
       loan,
       bankName: loan === 'Yes' ? bankName : undefined,
+      hasVideo: videoValue,
+      dealType: dealType || undefined,
+      dealTypeNote: dealType === 'Write' ? dealTypeNote : undefined,
     });
 
     res.status(201).json(record);
@@ -125,6 +147,9 @@ const updateSourcing = async (req, res, next) => {
     cpMobile,
     loan,
     bankName,
+    hasVideo,
+    dealType,
+    dealTypeNote,
   } = req.body;
 
   try {
@@ -163,6 +188,22 @@ const updateSourcing = async (req, res, next) => {
       throw new Error('Bank name is required when loan is Yes');
     }
 
+    const videoValue = hasVideo || record.hasVideo || 'No';
+    if (!['Yes', 'No'].includes(videoValue)) {
+      res.status(400);
+      throw new Error('Video/Pic must be either Yes or No');
+    }
+
+    if (dealType && !['Rental Plan', 'Payment 5%', 'Payment 10%', 'Write'].includes(dealType)) {
+      res.status(400);
+      throw new Error('Invalid deal type selected');
+    }
+
+    if (dealType === 'Write' && (!dealTypeNote || !dealTypeNote.trim())) {
+      res.status(400);
+      throw new Error('Please write the deal type');
+    }
+
     record.projectName = projectName;
     record.askingPrice = askingPrice;
     record.date = date;
@@ -173,6 +214,9 @@ const updateSourcing = async (req, res, next) => {
     record.cpMobile = cpMobile;
     record.loan = loanValue;
     record.bankName = loanValue === 'Yes' ? bankName : undefined;
+    record.hasVideo = videoValue;
+    record.dealType = dealType || undefined;
+    record.dealTypeNote = dealType === 'Write' ? dealTypeNote : undefined;
 
     const updated = await record.save();
     res.json(updated);
@@ -251,6 +295,9 @@ const exportSourcing = async (req, res, next) => {
       { header: 'CP Mobile', key: 'cpMobile', width: 16 },
       { header: 'Loan on Property', key: 'loan', width: 16 },
       { header: 'Bank Name', key: 'bankName', width: 22 },
+      { header: 'Video / Pic', key: 'hasVideo', width: 12 },
+      { header: 'Deal Type', key: 'dealType', width: 16 },
+      { header: 'Deal Note', key: 'dealTypeNote', width: 22 },
       { header: 'GNM Offer Price', key: 'offerPrice', width: 18 },
     ];
 
@@ -269,6 +316,9 @@ const exportSourcing = async (req, res, next) => {
         cpMobile: rec.cpMobile || '',
         loan: rec.loan || 'No',
         bankName: rec.loan === 'Yes' ? rec.bankName || '' : '',
+        hasVideo: rec.hasVideo || 'No',
+        dealType: rec.dealType || '',
+        dealTypeNote: rec.dealType === 'Write' ? rec.dealTypeNote || '' : '',
         offerPrice: rec.offerPrice || '',
       });
     });
@@ -283,4 +333,21 @@ const exportSourcing = async (req, res, next) => {
   }
 };
 
-export { addSourcing, getMySourcing, getAllSourcing, updateSourcing, setSourcingOffer, exportSourcing };
+// @desc    Delete a sourcing entry (Admin)
+// @route   DELETE /api/sourcing/:id
+// @access  Private/Admin
+const deleteSourcing = async (req, res, next) => {
+  try {
+    const record = await Sourcing.findByIdAndDelete(req.params.id);
+    if (!record) {
+      res.status(404);
+      throw new Error('Entry not found');
+    }
+
+    res.json({ message: 'Entry deleted' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { addSourcing, getMySourcing, getAllSourcing, updateSourcing, setSourcingOffer, exportSourcing, deleteSourcing };

@@ -16,9 +16,14 @@ import {
   Pencil,
   X,
   Sparkles,
+  Tag,
+  Video,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API_BASE_URL from '../../utils/api.js';
+
+// Deal type choices offered for a sourcing entry
+const DEAL_TYPES = ['Rental Plan', 'Payment 5%', 'Payment 10%', 'Write'];
 
 // Local-date (YYYY-MM-DD) helper — avoids the timezone shift of toISOString()
 const toDateInput = (value) => {
@@ -57,11 +62,15 @@ const emptyForm = {
   cpMobile: '',
   loan: 'No',
   bankName: '',
+  hasVideo: 'No',
+  dealType: '',
+  dealTypeNote: '',
 };
 
 // Shared field set — used by both the "Add" form and the inline edit form
 const SourcingFields = ({ form, onChange }) => {
   const needsBank = form.loan === 'Yes';
+  const needsWrite = form.dealType === 'Write';
   return (
     <div className="space-y-4">
       <div>
@@ -85,6 +94,29 @@ const SourcingFields = ({ form, onChange }) => {
           className="input"
         />
       </div>
+
+      <div>
+        <label className="label">Deal Type</label>
+        <select name="dealType" value={form.dealType} onChange={onChange} className="input-select">
+          <option value="">Select option</option>
+          {DEAL_TYPES.map((option) => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+        </select>
+      </div>
+
+      {needsWrite && (
+        <div>
+          <label className="label">Write <span className="text-red-500">*</span></label>
+          <input
+            name="dealTypeNote"
+            value={form.dealTypeNote}
+            onChange={onChange}
+            placeholder="Write your deal type"
+            className="input"
+          />
+        </div>
+      )}
 
       <div>
         <label className="label">Date <span className="text-red-500">*</span></label>
@@ -174,6 +206,15 @@ const SourcingFields = ({ form, onChange }) => {
           />
         </div>
       )}
+
+      <div>
+        <label className="label">Video / Pic?</label>
+        <select name="hasVideo" value={form.hasVideo} onChange={onChange} className="input-select">
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+        </select>
+        <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Do you have a video / picture of this property?</p>
+      </div>
     </div>
   );
 };
@@ -216,6 +257,8 @@ const EmployeeSourcing = () => {
       [name]: value,
       // Clear the bank name when the loan is switched back to No
       ...(name === 'loan' && value === 'No' ? { bankName: '' } : {}),
+      // Clear the custom text when the deal type moves away from "Write"
+      ...(name === 'dealType' && value !== 'Write' ? { dealTypeNote: '' } : {}),
     }));
   };
 
@@ -225,6 +268,7 @@ const EmployeeSourcing = () => {
       ...prev,
       [name]: value,
       ...(name === 'loan' && value === 'No' ? { bankName: '' } : {}),
+      ...(name === 'dealType' && value !== 'Write' ? { dealTypeNote: '' } : {}),
     }));
   };
 
@@ -232,6 +276,7 @@ const EmployeeSourcing = () => {
     if (!data.projectName.trim()) return 'Project name is required';
     if (!data.date) return 'Date is required';
     if (data.loan === 'Yes' && !data.bankName.trim()) return 'Bank name is required when loan is Yes';
+    if (data.dealType === 'Write' && !data.dealTypeNote.trim()) return 'Please write the deal type';
     return null;
   };
 
@@ -248,6 +293,9 @@ const EmployeeSourcing = () => {
       cpMobile: rec.cpMobile || '',
       loan: rec.loan || 'No',
       bankName: rec.bankName || '',
+      hasVideo: rec.hasVideo || 'No',
+      dealType: rec.dealType || '',
+      dealTypeNote: rec.dealTypeNote || '',
     });
   };
 
@@ -430,6 +478,12 @@ const EmployeeSourcing = () => {
                           <IndianRupee size={13} className="text-slate-400 dark:text-slate-500" /> {rec.askingPrice}
                         </span>
                       )}
+                      {rec.dealType && (
+                        <span className="inline-flex items-center gap-1">
+                          <Tag size={13} className="text-slate-400 dark:text-slate-500" />{' '}
+                          {rec.dealType === 'Write' ? rec.dealTypeNote : rec.dealType}
+                        </span>
+                      )}
                       {rec.size && (
                         <span className="inline-flex items-center gap-1">
                           <Ruler size={13} className="text-slate-400 dark:text-slate-500" /> {rec.size}
@@ -460,6 +514,9 @@ const EmployeeSourcing = () => {
                           <Landmark size={13} className="text-slate-400 dark:text-slate-500" /> {rec.bankName}
                         </span>
                       )}
+                      <span className="inline-flex items-center gap-1">
+                        <Video size={13} className="text-slate-400 dark:text-slate-500" /> Video/Pic: {rec.hasVideo || 'No'}
+                      </span>
                     </div>
 
                     {rec.offerPrice && (

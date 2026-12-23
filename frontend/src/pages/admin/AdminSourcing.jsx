@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
-import { PackageSearch, Inbox, Filter, Download, Send, Sparkles, X } from 'lucide-react';
+import { PackageSearch, Inbox, Filter, Download, Send, Sparkles, X, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import API_BASE_URL from '../../utils/api.js';
@@ -134,6 +134,18 @@ const AdminSourcing = () => {
     }
   };
 
+  // Delete an entry (admin only)
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this entry? This cannot be undone.')) return;
+    try {
+      await axios.delete(`${API_BASE_URL}/api/sourcing/${id}`, { headers: authHeader() });
+      toast.success('Entry deleted');
+      fetchRecords(filter);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete entry');
+    }
+  };
+
   // How many sourcing entries each employee has logged
   const summary = useMemo(() => {
     const map = new Map();
@@ -222,7 +234,10 @@ const AdminSourcing = () => {
                   <th className="px-4 py-3 font-medium">Channel Partner</th>
                   <th className="px-4 py-3 font-medium">Loan on Property</th>
                   <th className="px-4 py-3 font-medium">Bank</th>
+                  <th className="px-4 py-3 font-medium">Video / Pic</th>
+                  <th className="px-4 py-3 font-medium">Deal Type</th>
                   <th className="px-4 py-3 font-medium">GNM Offer Price</th>
+                  <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -265,6 +280,14 @@ const AdminSourcing = () => {
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                       {rec.loan === 'Yes' ? rec.bankName || '—' : '—'}
                     </td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                      {rec.hasVideo || 'No'}
+                    </td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                      {rec.dealType === 'Write'
+                        ? rec.dealTypeNote || '—'
+                        : rec.dealType || '—'}
+                    </td>
                     <td className="px-4 py-3">
                       {rec.offerPrice ? (
                         <div className="max-w-[220px]">
@@ -288,6 +311,16 @@ const AdminSourcing = () => {
                         </button>
                       )}
                     </td>
+                    <td className="px-4 py-3">
+                      <button
+                        onClick={() => handleDelete(rec._id)}
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                        title="Delete entry"
+                        aria-label="Delete entry"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -309,9 +342,19 @@ const AdminSourcing = () => {
                     {rec.employee?.employeeId ? ` · ${rec.employee.employeeId}` : ''}
                   </div>
                 </div>
-                <span className={`badge flex-shrink-0 ${rec.loan === 'Yes' ? 'badge-primary' : 'badge-neutral'}`}>
-                  Loan: {rec.loan || 'No'}
-                </span>
+                <div className="flex flex-shrink-0 items-center gap-1">
+                  <span className={`badge ${rec.loan === 'Yes' ? 'badge-primary' : 'badge-neutral'}`}>
+                    Loan: {rec.loan || 'No'}
+                  </span>
+                  <button
+                    onClick={() => handleDelete(rec._id)}
+                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                    title="Delete entry"
+                    aria-label="Delete entry"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
@@ -322,7 +365,9 @@ const AdminSourcing = () => {
                   { label: 'Unit / Floor', value: [rec.unitNo, rec.floor && `Floor ${rec.floor}`].filter(Boolean).join(' · ') || '—' },
                   { label: 'Channel Partner', value: rec.cpName || '—' },
                   { label: 'CP Number', value: rec.cpMobile || '—' },
+                  { label: 'Deal Type', value: rec.dealType === 'Write' ? rec.dealTypeNote || '—' : rec.dealType || '—' },
                   ...(rec.loan === 'Yes' ? [{ label: 'Bank', value: rec.bankName || '—' }] : []),
+                  { label: 'Video / Pic', value: rec.hasVideo || 'No' },
                 ].map((field) => (
                   <div key={field.label} className="min-w-0">
                     <div className="text-xs text-slate-400 dark:text-slate-500">{field.label}</div>

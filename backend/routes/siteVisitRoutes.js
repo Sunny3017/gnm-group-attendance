@@ -5,6 +5,7 @@ import {
   getMySiteVisits,
   getAllSiteVisits,
   updateSiteVisit,
+  deleteSiteVisit,
 } from '../controllers/siteVisitController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 
@@ -14,5 +15,6 @@ router.route('/')
 
 router.get('/my', protect, getMySiteVisits);
 router.put('/:id', protect, updateSiteVisit);
+router.delete('/:id', protect, admin, deleteSiteVisit);
 
 export default router;

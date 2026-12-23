@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
-import { MapPinned, Inbox, Filter } from 'lucide-react';
+import { MapPinned, Inbox, Filter, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API_BASE_URL from '../../utils/api.js';
 
@@ -60,6 +60,18 @@ const AdminSiteVisits = () => {
     setFilter(value);
     setLoading(true);
     fetchRecords(value);
+  };
+
+  // Delete an entry (admin only)
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this entry? This cannot be undone.')) return;
+    try {
+      await axios.delete(`${API_BASE_URL}/api/site-visits/${id}`, { headers: authHeader() });
+      toast.success('Entry deleted');
+      fetchRecords(filter);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete entry');
+    }
   };
 
   // How many site visits each employee has logged
@@ -138,6 +150,7 @@ const AdminSiteVisits = () => {
                   <th className="px-4 py-3 font-medium">Budget</th>
                   <th className="px-4 py-3 font-medium">Purpose</th>
                   <th className="px-4 py-3 font-medium">Feedback</th>
+                  <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -182,6 +195,16 @@ const AdminSiteVisits = () => {
                       ) : (
                         '—'
                       )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        onClick={() => handleDelete(rec._id)}
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                        title="Delete entry"
+                        aria-label="Delete entry"
+                      >
+                        <Trash2 size={15} />
+                      </button>
                     </td>
                   </tr>
                 ))}

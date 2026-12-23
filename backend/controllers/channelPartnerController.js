@@ -240,4 +240,21 @@ const updateChannelPartner = async (req, res, next) => {
   }
 };
 
-export { addChannelPartner, getMyChannelPartners, getAllChannelPartners, exportChannelPartners, updateChannelPartner };
+// @desc    Delete a channel partner entry (Admin)
+// @route   DELETE /api/channel-partners/:id
+// @access  Private/Admin
+const deleteChannelPartner = async (req, res, next) => {
+  try {
+    const record = await ChannelPartner.findByIdAndDelete(req.params.id);
+    if (!record) {
+      res.status(404);
+      throw new Error('Entry not found');
+    }
+
+    res.json({ message: 'Entry deleted' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { addChannelPartner, getMyChannelPartners, getAllChannelPartners, exportChannelPartners, updateChannelPartner, deleteChannelPartner };

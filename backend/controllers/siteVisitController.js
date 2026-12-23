@@ -184,4 +184,21 @@ const updateSiteVisit = async (req, res, next) => {
   }
 };
 
-export { addSiteVisit, getMySiteVisits, getAllSiteVisits, updateSiteVisit };
+// @desc    Delete a site visit entry (Admin)
+// @route   DELETE /api/site-visits/:id
+// @access  Private/Admin
+const deleteSiteVisit = async (req, res, next) => {
+  try {
+    const record = await SiteVisit.findByIdAndDelete(req.params.id);
+    if (!record) {
+      res.status(404);
+      throw new Error('Entry not found');
+    }
+
+    res.json({ message: 'Entry deleted' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { addSiteVisit, getMySiteVisits, getAllSiteVisits, updateSiteVisit, deleteSiteVisit };

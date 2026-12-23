@@ -7,6 +7,7 @@ import {
   updateSourcing,
   setSourcingOffer,
   exportSourcing,
+  deleteSourcing,
 } from '../controllers/sourcingController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 
@@ -18,5 +19,6 @@ router.get('/my', protect, getMySourcing);
 router.get('/export', protect, admin, exportSourcing);
 router.put('/:id', protect, updateSourcing);
 router.put('/:id/offer', protect, admin, setSourcingOffer);
+router.delete('/:id', protect, admin, deleteSourcing);
 
 export default router;

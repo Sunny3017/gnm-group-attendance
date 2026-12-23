@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
-import { Handshake, Inbox, Filter, Download } from 'lucide-react';
+import { Handshake, Inbox, Filter, Download, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import API_BASE_URL from '../../utils/api.js';
 
@@ -86,6 +86,18 @@ const AdminChannelPartners = () => {
       toast.error('Failed to export');
     } finally {
       setExporting(false);
+    }
+  };
+
+  // Delete an entry (admin only)
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this entry? This cannot be undone.')) return;
+    try {
+      await axios.delete(`${API_BASE_URL}/api/channel-partners/${id}`, { headers: authHeader() });
+      toast.success('Entry deleted');
+      fetchRecords(filter);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete entry');
     }
   };
 
@@ -175,6 +187,7 @@ const AdminChannelPartners = () => {
                   <th className="px-4 py-3 font-medium">Mobile</th>
                   <th className="px-4 py-3 font-medium">Address</th>
                   <th className="px-4 py-3 font-medium">Remarks</th>
+                  <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -200,6 +213,16 @@ const AdminChannelPartners = () => {
                       ) : (
                         '—'
                       )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        onClick={() => handleDelete(rec._id)}
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                        title="Delete entry"
+                        aria-label="Delete entry"
+                      >
+                        <Trash2 size={15} />
+                      </button>
                     </td>
                   </tr>
                 ))}
